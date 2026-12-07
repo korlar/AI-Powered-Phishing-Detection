@@ -1,0 +1,144 @@
+{
+  "v2": {
+    "rows": 404895,
+    "class_counts": {
+      "0": 218097,
+      "1": 181911,
+      "2": 4887
+    },
+    "rows_with_collector_address_scrubbed": 633
+  },
+  "added": {
+    "Nazario_full": {
+      "raw": 12010,
+      "raw_class_counts": {
+        "2": 12010
+      },
+      "after_english_filter": 10064,
+      "after_internal_dedup": 6079,
+      "already_in_pool": 1026,
+      "new_rows": 5053,
+      "new_class_counts": {
+        "2": 5053
+      }
+    },
+    "PhishFuzzer_seed": {
+      "raw": 3194,
+      "raw_class_counts": {
+        "0": 1084,
+        "1": 1038,
+        "2": 1072
+      },
+      "after_english_filter": 3079,
+      "after_internal_dedup": 2902,
+      "already_in_pool": 1759,
+      "new_rows": 1143,
+      "new_class_counts": {
+        "0": 97,
+        "1": 936,
+        "2": 110
+      }
+    },
+    "phishing_pot": {
+      "raw": 2743,
+      "raw_class_counts": {
+        "1": 959,
+        "2": 1784
+      },
+      "after_english_filter": 2616,
+      "after_internal_dedup": 2605,
+      "already_in_pool": 5,
+      "new_rows": 2600,
+      "new_class_counts": {
+        "1": 881,
+        "2": 1719
+      }
+    }
+  },
+  "texts_dropped_for_conflicting_labels": 116,
+  "pool_rows": 412635,
+  "pool_class_counts": {
+    "0": 218109,
+    "1": 182844,
+    "2": 11682
+  },
+  "pool_class_share_pct": {
+    "0": 52.86,
+    "1": 44.31,
+    "2": 2.83
+  },
+  "pool_class_counts_by_origin": {
+    "real": {
+      "0": 97,
+      "1": 1817,
+      "2": 6882
+    },
+    "v2": {
+      "0": 218012,
+      "1": 181027,
+      "2": 4800
+    }
+  },
+  "phishing_by_source": {
+    "Nazario_full": 5053,
+    "Nigerian_5": 3248,
+    "phishing_pot": 1719,
+    "Nazario": 1552,
+    "PhishFuzzer_seed": 110
+  },
+  "synthetic_separate": {
+    "rows": 19042,
+    "class_counts": {
+      "0": 6451,
+      "1": 6205,
+      "2": 6386
+    }
+  },
+  "splits": {
+    "method": "near-duplicate-group split 70/15/15 stratified by label+source, seed 42",
+    "pool_cap_per_class": 35000,
+    "train_cap_per_majority_class": 24500,
+    "train_before_cap": {
+      "0": 152738,
+      "1": 128566,
+      "2": 8176
+    },
+    "split_sizes": {
+      "train": 57173,
+      "validation": 60970,
+      "test": 62185
+    },
+    "split_class_counts": {
+      "train": {
+        "0": 24499,
+        "1": 24498,
+        "2": 8176
+      },
+      "validation": {
+        "0": 32689,
+        "1": 26531,
+        "2": 1750
+      },
+      "test": {
+        "0": 32682,
+        "1": 27747,
+        "2": 1756
+      }
+    },
+    "train_phishing_share_pct": 14.3,
+    "test_phishing_by_source": {
+      "Nazario_full": 758,
+      "Nigerian_5": 486,
+      "phishing_pot": 258,
+      "Nazario": 237,
+      "PhishFuzzer_seed": 17
+    },
+    "train_class_weights_inverse_frequency": {
+      "0": 0.7779,
+      "1": 0.7779,
+      "2": 2.3309
+    },
+    "near_dup_keys_shared_train_test": 0,
+    "near_dup_keys_shared_train_validation": 0
+  }
+}

@@ -1,0 +1,17 @@
+# v3 email: same hyperparameters as v2; data = data/processed_v3 (v2 + new real phishing, train capped
+# at 24,500 Legitimate/Spam = 70% of a 35,000 per-class budget). class_weights = inverse frequency of the capped training split, copied from
+# data/processed_v3/provenance_v3.json["splits"]["train_class_weights_inverse_frequency"]. URL model stays v2.
+email:
+  model_name_or_path: "roberta-base"
+  output_dir: "models/email-roberta-v3"
+  dataset_dir: "data/tokenized_v3/email"
+  num_labels: 3
+  max_length: 512
+  learning_rate: 2e-5
+  num_train_epochs: 4
+  per_device_train_batch_size: 8
+  per_device_eval_batch_size: 16
+  warmup_ratio: 0.1
+  gradient_accumulation_steps: 2
+  weight_decay: 0.01
+  class_weights: [0.7779, 0.7779, 2.3309]

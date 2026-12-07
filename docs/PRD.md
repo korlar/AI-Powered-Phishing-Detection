@@ -10,7 +10,7 @@ The final deliverable is a client-server architecture featuring a Dockerized Fas
 
 - Detect phishing intent in email body text using a fine-tuned RoBERTa classifier.
 - Detect malicious or phishing URLs using a fine-tuned RoBERTa URL classifier.
-- Provide a secure, production-ready REST API (FastAPI) supporting single and batch inference with token-based authentication.
+- Provide a secure REST API prototype (FastAPI) supporting single and batch inference with token-based authentication.
 - Provide a Streamlit web interface acting as an API client for manual testing and bulk evaluation.
 - Keep the implementation lightweight by removing BERT side-by-side comparison from the project scope.
 
@@ -60,6 +60,11 @@ The system integrates localized corpora, threat intelligence feeds, and remote d
 | **Hugging Face Hub** | `NatalieBob/phishing-email-dataset` | Benign / Phishing | Phishing email examples |
 | **Hugging Face Hub** | `deevyanshu/phishing_detection` | Benign / Phishing | Phishing email examples |
 | **Hugging Face Hub** | `shivahoody007/Phishing_Link_Pattern_Dataset` | Benign / Phishing | Phishing link pattern examples |
+| **Nazario full archive (v3)** | `v3_phishing/nazario/*.mbox` | Phishing | Real phishing 1999-2025 (CC BY 4.0) |
+| **phishing_pot (v3)** | `v3_phishing/phishing_pot/email/*.eml` | Phishing / Spam (labelled with written rules) | Recent honeypot phishing (CC BY-NC 4.0) |
+| **PhishFuzzer seed (v3)** | `v3_phishing/phishfuzzer/*seed*.json` | Valid / Spam / Phishing | Human-written benchmark emails (CC BY-NC 4.0); LLM-rephrased emails not used |
+
+v2 excludes `Teddyha`, `luongnv89`, `NatalieBob`, and `shivahoody007` (see the paper, Section 8.1).
 
 ### 5.2 URL Training Data
 
@@ -71,7 +76,7 @@ The system integrates localized corpora, threat intelligence feeds, and remote d
 | **Hugging Face Hub** | `mahmoud0333/PhishingURLsANDBenignURLs` | Benign / Phishing | Balanced URL dataset |
 | **Hugging Face Hub** | `pirocheto/phishing-url` | Benign / Phishing | Programmatic URL dataset |
 | **PhishTank** | `PhishTank.csv` | Phishing | Active phishing links feed |
-| **URLhaus** | `urlhaus_recent.csv` | Malware / Phishing | Threat intelligence malware links feed |
+| **URLhaus** | `urlhaus_recent.csv` | Malware / Phishing | Threat intelligence malware links feed (contributes 0 rows: its `url_status` column is mis-detected as the label and all values are unmapped) |
 | **Majestic Million** | `majestic_million.csv` | Benign | Standard benign baseline domains |
 
 ### 5.3 Data Processing Rules
@@ -81,10 +86,10 @@ The system integrates localized corpora, threat intelligence feeds, and remote d
 - **Label Mapping consistency**:
   - Email: `0=Legitimate` (mapped from ham, benign, safe), `1=Spam` (mapped from spam), `2=Phishing` (mapped from phishing, malware, fraud, nigerian).
   - URL: `0=Legitimate` (mapped from benign), `1=Phishing` (mapped from phishing, malware, defacement, spam, yes, valid).
-- **Email Text Preprocessing**: Convert all text to lowercase. Strip HTML tags to extract plain text (using BeautifulSoup or fallback HTMLParser).
-- **Email Dataset Balancing**: The full natural class distribution is retained without downsampling to preserve maximum training signal. After deduplication and label mapping, the combined email corpus totals **~8.2 million** unique samples.
-- **URL Normalization**: Lowercase URL strings, ensure schema is prepended, decode percent-encoded characters, and strip known web tracking parameters (e.g. `utm_*`, `fbclid`, `gclid`, `mc_cid`, `mc_eid`).
-- **URL Dataset Balancing**: Legitimate URLs are randomly undersampled to match the size of the malicious class to prevent classifier bias, producing **1,449,471** balanced training records (~724,735 per class) from an unbalanced pool of ~2.87 million.
+- **Email Text Preprocessing**: Convert all text to lowercase. HTML is not stripped: an HTML-to-text helper exists in `src/preprocess/email_parser.py`, but neither preprocessing nor the inference service calls it, so training and serving both use lowercased raw text.
+- **Email Dataset Balancing**: The full natural class distribution is retained without downsampling to preserve maximum training signal. Across the 21 raw email CSV files (**631,358** raw email rows spanning ~15.4 million physical text lines), exact deduplication and label mapping produce a combined email corpus of **406,491** unique samples (`216,170` Legitimate, `111,259` Spam, and `79,062` Phishing; partitioned 70/15/15 into `284,543` train, `60,974` validation, and `60,974` test samples).
+- **URL Normalization** (inference only; offline preprocessing only lowercases): Lowercase URL strings, ensure schema is prepended, decode percent-encoded characters, and strip known web tracking parameters (e.g. `utm_*`, `fbclid`, `gclid`, `mc_cid`, `mc_eid`).
+- **URL Dataset Balancing**: Legitimate URLs are randomly undersampled to match the size of the malicious class to prevent classifier bias, producing **1,449,454** balanced training records (724,727 per class) from an unbalanced pool of **2,873,456**.
 - **Excluded Datasets**: `it4lia/PhishingEmailCuratedDatasets_Cleaned` (metadata-only, no usable text column) and `ISCX-URL-2016` (feature-engineered CSV format, not raw URL strings) are explicitly excluded from the preprocessing pipeline.
 
 ## 6. Functional Requirements
@@ -118,7 +123,7 @@ The model library is Hugging Face Transformers. The only fine-tuned transformer 
 - Classes: Legitimate, Spam, Phishing
 - Max sequence length: 512 tokens
 - Loss: cross entropy, with class weights if imbalance is severe
-- Output directory: `models/email-roberta`
+- Output directory: `models/email-roberta` (v1), `models/email-roberta-v2` (v2, served), `models/email-roberta-v3` (v3, class-weighted loss)
 
 ### 7.2 URL Classifier
 
@@ -165,39 +170,43 @@ Evaluation must be reported separately for:
 
 ### 8.2 Actual Evaluation Results
 
+> **Update (v2, served by default):** the app now uses `models/email-roberta-v2` and `models/url-roberta-v2`, retrained on the corrected benchmark (see the paper, Section 8). Email: 99.05% accuracy, 0.9430 macro F1, 93.59% phishing recall (N = 60,734, 733 phishing). URL (host-disjoint split, threshold 0.85): 0.9207 macro F1, 1.22% FPR (N = 166,991). The URL-to-email override is disabled by default (`URL_OVERRIDE_ENABLED=false`). The v1 figures below are kept for reference.
+
+> **Update (v3 email model, optional):** `models/email-roberta-v3` is trained on the v3 email corpus, which adds real phishing from the full Nazario archive, phishing_pot, and PhishFuzzer human-written emails (11,682 phishing emails in total; collector addresses removed) with Legitimate/Spam capped at 24,500 in training and a class-weighted loss. On the 4,475 v3 test emails no model trained on, phishing recall is 96.36% (v2: 51.91%) at the same phishing precision. It labels more Spam-class emails Phishing, but a sample check found 79 of 100 sampled cases to be phishing mislabelled as spam. Not served by default; select with `EMAIL_MODEL_PATH=models/email-roberta-v3`. Non-commercial use only (CC BY-NC sources). See the paper, Section 9.
+
 The models were evaluated on their respective held-out test splits after the full pipeline rerun. The performance metrics are detailed below:
 
 #### Email-Only Classifier (`models/email-roberta`)
-- **Evaluation Set Size**: 36,206 samples (15% stratified hold-out)
-- **Overall Accuracy**: 94%
-- **Macro average F1-score**: 0.94
-- **Per-Class Metrics**:
+- **Active Evaluation Set Size**: 60,974 samples (15% stratified hold-out from 406,491 cleaned emails)
+- **Overall Accuracy**: 94.85% on $N = 60,974$
+- **Macro average F1-score**: 0.9285 on $N = 60,974$
+- **Per-Class Metrics ($N = 60,974$ Active Test Split)**:
 
-| Class | Precision | Recall | F1-Score | Support |
+| Class | Precision ($N=60,974$) | Recall ($N=60,974$) | F1-Score ($N=60,974$) | Support ($N=60,974$) |
 | --- | --- | --- | --- | --- |
-| Legitimate | 0.98 | 0.99 | 0.99 | 12,068 |
-| Spam | 0.97 | 0.85 | 0.91 | 12,069 |
-| Phishing | 0.87 | 0.97 | 0.92 | 12,069 |
+| Legitimate | 0.9922 | 0.9956 | 0.9939 | 32,426 |
+| Spam | 0.9769 | 0.8438 | 0.9055 | 16,689 |
+| Phishing | 0.8178 | 0.9669 | 0.8861 | 11,859 |
 
-- **Confusion Matrix** (`[[TN, FP, FP], [FN, TP, FP], [FN, FP, TP]]`):
-  - Legitimate: 11,962 correct / 59 → Spam / 47 → Phishing
-  - Spam: 105 → Legitimate / 10,296 correct / 1,668 → Phishing
-  - Phishing: 97 → Legitimate / 256 → Spam / 11,716 correct
+- **Confusion Matrix ($N = 60,974$ Active Test Split)**:
+  - Legitimate: 32,284 correct / 70 → Spam / 72 → Phishing
+  - Spam: 124 → Legitimate / 14,082 correct / 2,483 → Phishing
+  - Phishing: 129 → Legitimate / 263 → Spam / 11,467 correct
 
 #### URL-Only Classifier (`models/url-roberta`)
-- **Evaluation Set Size**: 211,809 samples (15% stratified hold-out)
-- **Overall Accuracy**: 96%
-- **Macro average F1-score**: 0.96
-- **Per-Class Metrics**:
+- **Active Evaluation Set Size**: 217,419 tokenized samples (15% stratified hold-out from 1,449,454 balanced URLs)
+- **Overall Accuracy**: 94.94% at $\tau = 0.50$, 95.05% at $\tau = 0.70$, 94.98% at $\tau = 0.85$ default threshold
+- **Macro average F1-score**: 0.9494 at $\tau = 0.50$, 0.9504 at $\tau = 0.70$, 0.9497 at $\tau = 0.85$
+- **Per-Class Metrics ($N = 217,419$ Active Test Split)**:
 
-| Class | Precision | Recall | F1-Score | Support |
+| Class | Precision (`0.50` / `0.85`) | Recall (`0.50` / `0.85`) | F1-Score (`0.50` / `0.85`) | Support ($N=217,419$) |
 | --- | --- | --- | --- | --- |
-| Legitimate | 0.95 | 0.97 | 0.96 | 102,724 |
-| Phishing | 0.97 | 0.95 | 0.96 | 109,085 |
+| Legitimate | 0.9242 / 0.9158 | 0.9791 / 0.9907 | 0.9509 / 0.9518 | 108,710 |
+| Phishing | 0.9778 / 0.9898 | 0.9197 / 0.9089 | 0.9479 / 0.9477 | 108,709 |
 
-- **Confusion Matrix**:
-  - Legitimate: 99,846 correct / 2,878 → Phishing
-  - Phishing: 4,940 → Legitimate / 104,145 correct
+- **Confusion Matrix ($N = 217,419$ Active Test Split at $\tau = 0.50$ / $\tau = 0.85$)**:
+  - Legitimate: 106,438 (107,696 at `0.85`) correct / 2,272 (1,014 at `0.85`) → Phishing
+  - Phishing: 8,728 (9,899 at `0.85`) → Legitimate / 99,981 (98,810 at `0.85`) correct
 
 ## 9. System Architecture
 
@@ -288,7 +297,8 @@ The models were evaluated on their respective held-out test splits after the ful
 
 | Risk | Impact | Mitigation |
 | --- | --- | --- |
-| Few high-quality phishing emails | High | Use class weights, careful augmentation, and external held-out evaluation |
+| Few high-quality phishing emails (real phishing is rarely published) | High | v3: add all real public phishing found, cap majority classes in training, class-weighted loss; external held-out evaluation still needed |
+| Collector/honeypot addresses act as label cues | High | Remove collector identifiers from all emails (v3); test by inserting the address into non-phishing emails |
 | Model memorizes dataset artifacts | High | Deduplicate, evaluate across sources, inspect false positives and false negatives |
 | GPU memory limitations | Medium | Use batch size 8, gradient accumulation, max length caps, and Docker CPU fallback |
 | URL strings may lack semantic context | Medium | Preserve URL structure and optionally add engineered features later |
