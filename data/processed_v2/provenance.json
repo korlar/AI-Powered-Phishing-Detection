@@ -1,0 +1,175 @@
+{
+  "email": {
+    "per_source_label_counts_after_mapping": {
+      "CEAS_08": {
+        "0": 17311,
+        "1": 21842
+      },
+      "Enron": {
+        "0": 15787,
+        "1": 13976
+      },
+      "Ling": {
+        "0": 2401,
+        "1": 458
+      },
+      "Nazario": {
+        "2": 1560
+      },
+      "Nazario_5": {
+        "0": 1500,
+        "2": 1560
+      },
+      "Nigerian_5": {
+        "0": 2997,
+        "2": 3331
+      },
+      "Nigerian_Fraud": {
+        "2": 3331
+      },
+      "SpamAssasin": {
+        "0": 4089,
+        "1": 1715
+      },
+      "TREC_05": {
+        "0": 32274,
+        "1": 22897
+      },
+      "TREC_06": {
+        "0": 12392,
+        "1": 3987
+      },
+      "TREC_07": {
+        "0": 24352,
+        "1": 29392
+      },
+      "Gunjand07_email-spam-dataset": {
+        "0": 39530,
+        "1": 43908
+      },
+      "JinqiangDing_seven-phishing-email-datasets": {
+        "0": 86910,
+        "1": 75420
+      },
+      "NatalieBob_phishing-email-dataset": {
+        "excluded": "'Phishing Email' class is generic spam"
+      },
+      "SchoolP_Email_Spam_Dataset": {
+        "0": 5318,
+        "1": 1164
+      },
+      "SetFit_enron_spam": {
+        "0": 14976,
+        "1": 13830
+      },
+      "Teddyha_phishing_benign_email_dataset": {
+        "excluded": "no usable label column"
+      },
+      "deevyanshu_phishing_detection": {
+        "0": 7495,
+        "1": 4751
+      },
+      "luongnv89_phishing-email": {
+        "excluded": "text is a chatbot prompt wrapper, not an email"
+      },
+      "pleasenotagain_sanct-classify-emailspam-dataset": {
+        "0": 65988,
+        "1": 48202
+      },
+      "shivahoody007_Phishing_Link_Pattern_Dataset": {
+        "excluded": "contains URLs, not emails"
+      }
+    },
+    "rows_before_dedup": 624644,
+    "texts_dropped_for_conflicting_labels": 8,
+    "cleaned_rows": 404895,
+    "cleaned_class_counts": {
+      "0": 218097,
+      "1": 181911,
+      "2": 4887
+    },
+    "split_sizes": {
+      "train": 283426,
+      "validation": 60734,
+      "test": 60735
+    },
+    "split_class_counts": {
+      "train": {
+        "0": 152668,
+        "1": 127337,
+        "2": 3421
+      },
+      "validation": {
+        "0": 32714,
+        "1": 27287,
+        "2": 733
+      },
+      "test": {
+        "0": 32715,
+        "1": 27287,
+        "2": 733
+      }
+    }
+  },
+  "url": {
+    "per_source_label_counts_after_mapping": {
+      "PhishTank": {
+        "1": 61692
+      },
+      "malicious_phish": {
+        "0": 426432,
+        "1": 210505
+      },
+      "top-1m": {
+        "0": 999999
+      },
+      "flwrlabs_fed-phishing-urls": {
+        "0": 489485,
+        "1": 403763
+      },
+      "mahmoud0333_PhishingURLsANDBenignURLs": {
+        "0": 589694,
+        "1": 245344
+      },
+      "majestic_million": {
+        "0": 999783
+      },
+      "pirocheto_phishing-url": {
+        "0": 3828,
+        "1": 3657
+      },
+      "urlhaus_recent": {
+        "1": 17248
+      }
+    },
+    "rows_before_dedup": 4451430,
+    "urls_dropped_for_conflicting_labels": 95745,
+    "unbalanced_rows": 2608700,
+    "unbalanced_class_counts": {
+      "0": 2038564,
+      "1": 570136
+    },
+    "balanced_rows": 1140272,
+    "split_sizes": {
+      "train": 799541,
+      "validation": 173740,
+      "test": 166991
+    },
+    "split_class_counts": {
+      "train": {
+        "0": 400489,
+        "1": 399052
+      },
+      "validation": {
+        "0": 86277,
+        "1": 87463
+      },
+      "test": {
+        "0": 83370,
+        "1": 83621
+      }
+    },
+    "host_overlap_train_test": 0,
+    "host_overlap_train_validation": 0
+  }
+}

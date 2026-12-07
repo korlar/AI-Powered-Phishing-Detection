@@ -21,9 +21,9 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/kolade-giwa/phishing-detection-roberta"
-Documentation = "https://github.com/kolade-giwa/phishing-detection-roberta#readme"
-Issues = "https://github.com/kolade-giwa/phishing-detection-roberta/issues"
+Homepage = "https://github.com/korlar/AI-Powered-Phishing-Detection"
+Documentation = "https://github.com/korlar/AI-Powered-Phishing-Detection#readme"
+Issues = "https://github.com/korlar/AI-Powered-Phishing-Detection/issues"
 
 [tool.ruff]
 line-length = 100

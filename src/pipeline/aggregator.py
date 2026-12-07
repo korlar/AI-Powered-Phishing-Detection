@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from backend.core.config import URL_PHISHING_OVERRIDE_THRESHOLD
+from backend.core import config
 
 
 @dataclass
@@ -30,11 +30,13 @@ def aggregate(email_pred: dict[str, Any] | None, url_preds: list[dict[str, Any]]
     Aggregates predictions from the email model and extracted URLs
     into a single unified verdict based on security precedence rules.
     """
-    # 1. High-confidence malicious URL override (Highest priority signal)
-    for upred in url_preds:
+    # 1. High-confidence malicious URL override. Applies to email inputs only when
+    #    URL_OVERRIDE_ENABLED is set (off by default; see backend/core/config.py).
+    override_active = email_pred is None or config.URL_OVERRIDE_ENABLED
+    for upred in url_preds if override_active else []:
         if (
             upred.get("is_phishing")
-            and upred.get("confidence", 0.0) >= URL_PHISHING_OVERRIDE_THRESHOLD
+            and upred.get("confidence", 0.0) >= config.URL_PHISHING_OVERRIDE_THRESHOLD
         ):
             class_scores = upred.get("class_scores", {})
             if class_scores:
@@ -89,6 +91,14 @@ def aggregate(email_pred: dict[str, Any] | None, url_preds: list[dict[str, Any]]
             else:
                 label = "Legitimate"
             reason = f"Email body analysis: {label}"
+
+        flagged = [u for u in url_preds if u.get("is_phishing")]
+        if flagged:
+            top = max(flagged, key=lambda u: u.get("confidence", 0.0))
+            reason += (
+                f" | Advisory: {len(flagged)} embedded URL(s) flagged as phishing "
+                f"(highest score {top.get('confidence', 0.0) * 100:.2f}%); not used to change the label."
+            )
 
         return UnifiedVerdict(
             label=label,

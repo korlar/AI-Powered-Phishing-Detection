@@ -193,3 +193,25 @@ class TestHealthCheck:
         assert body["status"] == "healthy"
         assert "email_model" in body
         assert "url_model" in body
+
+
+class TestUrlModelInput:
+    """The string sent to the URL model must match the model's training format."""
+
+    def test_raw_mode_passes_normalized_url(self, monkeypatch):
+        from backend.api import predict
+        from backend.core import config
+
+        monkeypatch.setattr(config, "URL_MODEL_INPUT", "raw")
+        assert (
+            predict.url_model_input("https://www.example.com/login/")
+            == "https://www.example.com/login/"
+        )
+
+    def test_canonical_mode_strips_scheme_www_and_slash(self, monkeypatch):
+        from backend.api import predict
+        from backend.core import config
+
+        monkeypatch.setattr(config, "URL_MODEL_INPUT", "canonical")
+        assert predict.url_model_input("https://www.example.com/login/") == "example.com/login"
+        assert predict.url_model_input("https://example.com") == "example.com"
