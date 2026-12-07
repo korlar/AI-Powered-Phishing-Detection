@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this software or reference the empirical findings in your research, please cite it using the metadata below."
+type: software
+title: "AI-Powered Phishing Detection: A Dual RoBERTa System for Emails and URLs"
+authors:
+  - family-names: "Giwa"
+    given-names: "Kolade"
+repository-code: "https://github.com/korlar/AI-Powered-Phishing-Detection"
+license: MIT
+version: "1.0.0"
+date-released: "2026-11-16"
+keywords:
+  - phishing-detection
+  - roberta
+  - email-classification
+  - malicious-url-detection
+  - explainable-ai
+  - gradient-saliency
+  - cybersecurity
+  - fastapi
+abstract: >-
+  A research prototype for phishing detection with two fine-tuned roberta-base models:
+  a three-class email classifier (Legitimate, Spam, Phishing) and a binary URL classifier
+  (legitimate, malicious). It includes a FastAPI service, a Streamlit interface, word-level
+  explanations, and scripts that rebuild and evaluate three versions of the training data.

@@ -13,8 +13,14 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # --- Model Paths ---
-EMAIL_MODEL_PATH: str = os.environ.get("EMAIL_MODEL_PATH", "models/email-roberta")
-URL_MODEL_PATH: str = os.environ.get("URL_MODEL_PATH", "models/url-roberta")
+EMAIL_MODEL_PATH: str = os.environ.get("EMAIL_MODEL_PATH", "models/email-roberta-v2")
+URL_MODEL_PATH: str = os.environ.get("URL_MODEL_PATH", "models/url-roberta-v2")
+# String fed to the URL model. "canonical": canonical_model_input() (no scheme, www. or trailing
+# slash), identical to the v2 training data. "raw": the normalize_url() output (scheme added),
+# as the v1 models were served. Must match the model in URL_MODEL_PATH (v1 models -> "raw").
+URL_MODEL_INPUT: str = os.environ.get("URL_MODEL_INPUT", "canonical")
+if URL_MODEL_INPUT not in {"raw", "canonical"}:
+    raise ValueError(f"URL_MODEL_INPUT must be 'raw' or 'canonical', got {URL_MODEL_INPUT!r}")
 
 # --- Classification Thresholds ---
 # These thresholds control when the system flags content as phishing or spam.
@@ -25,6 +31,15 @@ URL_THRESHOLD: float = float(os.environ.get("URL_THRESHOLD", "0.85"))
 URL_PHISHING_OVERRIDE_THRESHOLD: float = float(
     os.environ.get("URL_PHISHING_OVERRIDE_THRESHOLD", "0.80")
 )
+# Whether a high-confidence phishing URL overrides the email model's label. Off by default:
+# on the v2 email test set the override at 0.80 caught 7 more phishing emails but labelled
+# 6,504 more legitimate/spam emails as Phishing (paper_workspace/v2_results.json, "override").
+# When off, URL scores are still reported in the verdict message as advisory evidence.
+URL_OVERRIDE_ENABLED: bool = os.environ.get("URL_OVERRIDE_ENABLED", "false").lower() in {
+    "1",
+    "true",
+    "yes",
+}
 
 # --- Inference ---
 MAX_BATCH_SIZE: int = int(os.environ.get("MAX_BATCH_SIZE", "32"))

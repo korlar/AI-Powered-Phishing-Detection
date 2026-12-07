@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+from backend.core import config
 from src.pipeline.aggregator import aggregate
 
 
-def test_high_confidence_url_overrides_safe_email():
-    """A highly confident phishing URL should override a completely safe-looking email body."""
+def test_high_confidence_url_overrides_safe_email(monkeypatch):
+    """With the override enabled, a confident phishing URL overrides a safe-looking email body."""
+    monkeypatch.setattr(config, "URL_OVERRIDE_ENABLED", True)
     email_pred = {"is_phishing": False, "confidence": 0.99, "message": "Content appears safe"}
     url_preds = [
         {"is_phishing": False, "confidence": 0.99, "message": "Content appears safe"},
@@ -60,3 +62,24 @@ def test_url_only_fallback():
     assert verdict.is_phishing is True
     assert verdict.label == "Phishing"
     assert "URL analysis only" in verdict.reason
+
+
+def test_override_disabled_by_default_keeps_email_label_with_advisory():
+    """By default the email label stands; flagged URLs are reported as advisory evidence."""
+    assert config.URL_OVERRIDE_ENABLED is False
+    email_pred = {"is_phishing": False, "confidence": 0.99, "message": "Content appears safe"}
+    url_preds = [{"is_phishing": True, "confidence": 0.97, "message": "Phishing detected"}]
+
+    verdict = aggregate(email_pred, url_preds)
+
+    assert verdict.label == "Legitimate"
+    assert verdict.is_phishing is False
+    assert "Advisory: 1 embedded URL(s) flagged" in verdict.reason
+
+
+def test_url_only_input_still_uses_url_verdict_when_override_disabled():
+    """URL-only requests (no email body) are unaffected by URL_OVERRIDE_ENABLED."""
+    verdict = aggregate(None, [{"is_phishing": True, "confidence": 0.95}])
+
+    assert verdict.label == "Phishing"
+    assert verdict.is_phishing is True

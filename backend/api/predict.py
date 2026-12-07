@@ -4,6 +4,7 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, Request
 
+from backend.core import config
 from backend.core.config import KNOWN_SAFE_DOMAINS
 from backend.core.database import clear_history, get_history, log_prediction
 from backend.core.security import get_current_user
@@ -16,11 +17,18 @@ from backend.schemas.predict import (
 )
 from src.pipeline.aggregator import aggregate
 from src.preprocess.email_parser import extract_urls
-from src.preprocess.url_normalizer import normalize_url
+from src.preprocess.url_normalizer import canonical_model_input, normalize_url
 
 logger = logging.getLogger("phishing_backend")
 
 router = APIRouter(tags=["Prediction"])
+
+
+def url_model_input(normalized: str) -> str:
+    """String passed to the URL model; must match how that model's training data was formatted."""
+    return (
+        canonical_model_input(normalized) if config.URL_MODEL_INPUT == "canonical" else normalized
+    )
 
 
 @router.post("/api/v1/predict", response_model=PredictResponse)
@@ -55,7 +63,7 @@ async def predict_phishing(
                     }
                 )
             else:
-                url_preds.append(ml_models["url"].predict(normalized))
+                url_preds.append(ml_models["url"].predict(url_model_input(normalized)))
     else:
         # Email mode: analyze as email body text
         if "email" in ml_models:
@@ -76,7 +84,7 @@ async def predict_phishing(
                         }
                     )
                 else:
-                    url_preds.append(ml_models["url"].predict(normalized))
+                    url_preds.append(ml_models["url"].predict(url_model_input(normalized)))
 
     verdict = aggregate(email_pred, url_preds)
 
@@ -132,7 +140,7 @@ async def predict_phishing_batch(
                     "message": "Domain is in the verified safe allowlist.",
                 }
             else:
-                url_to_classify.append((i, normalized))
+                url_to_classify.append((i, url_model_input(normalized)))
 
         url_preds_raw = []
         if url_to_classify and "url" in ml_models:
@@ -174,7 +182,7 @@ async def predict_phishing_batch(
                             }
                         )
                     else:
-                        email_extracted_urls.append(normalized)
+                        email_extracted_urls.append(url_model_input(normalized))
                         url_preds_all.append(len(email_extracted_urls) - 1)
                     url_map[i].append(len(url_preds_all) - 1)
 

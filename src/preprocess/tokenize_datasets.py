@@ -8,9 +8,13 @@ from datasets import Dataset, DatasetDict
 from transformers import AutoTokenizer
 
 
-def tokenize_data(prefix: str, text_col: str) -> None:
-    print(f"Preparing to tokenize {prefix.upper()} dataset...")
-    data_dir = Path("data/processed")
+def tokenize_data(
+    prefix: str,
+    text_col: str,
+    data_dir: Path = Path("data/processed"),
+    out_root: Path = Path("data/tokenized"),
+) -> None:
+    print(f"Preparing to tokenize {prefix.upper()} dataset from {data_dir}...")
 
     # Load the CSV splits
     train_path = data_dir / f"{prefix}_train.csv"
@@ -51,14 +55,26 @@ def tokenize_data(prefix: str, text_col: str) -> None:
     tokenized_dataset.set_format(type="torch", columns=["input_ids", "attention_mask", "label"])
 
     # Save to disk
-    out_dir = Path(f"data/tokenized/{prefix}")
+    out_dir = out_root / prefix
     tokenized_dataset.save_to_disk(out_dir)
     print(f"Successfully tokenized and saved {prefix} dataset to {out_dir}\n" + "=" * 60 + "\n")
 
 
 if __name__ == "__main__":
-    # Tokenize Emails (the text column is named 'text')
-    tokenize_data(prefix="email", text_col="text")
+    import argparse
 
-    # Tokenize URLs (the text column is named 'url')
-    tokenize_data(prefix="url", text_col="url")
+    parser = argparse.ArgumentParser(
+        description="Tokenize email and URL splits with the RoBERTa tokenizer."
+    )
+    parser.add_argument("--data-dir", type=Path, default=Path("data/processed"))
+    parser.add_argument("--out-root", type=Path, default=Path("data/tokenized"))
+    parser.add_argument("--only", choices=["email", "url"], default=None)
+    args = parser.parse_args()
+
+    # Emails: text column 'text'; URLs: text column 'url'
+    if args.only in (None, "email"):
+        tokenize_data(
+            prefix="email", text_col="text", data_dir=args.data_dir, out_root=args.out_root
+        )
+    if args.only in (None, "url"):
+        tokenize_data(prefix="url", text_col="url", data_dir=args.data_dir, out_root=args.out_root)
