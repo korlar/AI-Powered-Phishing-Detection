@@ -15,6 +15,8 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import pandas as pd
 
+from src.preprocess.clean_and_map import _get_columns, is_url_file, load_csv_safely
+
 # ── Label mappings (mirrors clean_and_map.py) ──────────────────────────
 
 EMAIL_LABEL_MAP = {
@@ -107,11 +109,20 @@ def _fast_count_labels(path: Path, label_map: dict, is_phishing_source: bool = F
     return mapped.value_counts()
 
 
+def _raw_csvs() -> list[Path]:
+    """Raw CSVs with the same exclusions as clean_and_map.py."""
+    return [
+        f
+        for f in Path("data/raw").rglob("*.csv")
+        if "iscx-url-2016" not in str(f).lower()
+        and "it4lia_phishingemailcurateddatasets_cleaned.csv" not in f.name.lower()
+    ]
+
+
 def _count_original_emails() -> pd.Series:
     """Return label counts for the *original* email data (fast, label-column only)."""
-    all_csvs = list(Path("data/raw").rglob("*.csv"))
-    url_files = {f for f in all_csvs if "url" in str(f).lower() or "phishtank" in str(f).lower()}
-    email_files = [f for f in all_csvs if f not in url_files]
+    # Use the same URL/email file classification as clean_and_map.py.
+    email_files = [f for f in _raw_csvs() if not is_url_file(f)]
 
     totals: dict[int, int] = {}
     for path in email_files:
@@ -127,15 +138,35 @@ def _count_original_emails() -> pd.Series:
 
 
 def _count_original_urls() -> pd.Series:
-    """Return label counts for the *original* URL data (fast, label-column only)."""
-    all_csvs = list(Path("data/raw").rglob("*.csv"))
-    url_files = [f for f in all_csvs if "url" in str(f).lower() or "phishtank" in str(f).lower()]
+    """Return label counts for the *original* URL data: every labelled row before any
+    deduplication, read with exactly the per-file rules of prepare_url_data().
+
+    (The previous version selected files by the substring "url"/"phishtank" and so
+    silently skipped majestic_million.csv, undercounting legitimate URLs by ~1M.)
+    """
+    url_files = [f for f in _raw_csvs() if is_url_file(f)]
 
     totals: dict[int, int] = {}
     for path in url_files:
         print(f"  🔗 {path.name}")
-        counts = _fast_count_labels(path, URL_LABEL_MAP)
-        for k, v in counts.items():
+        df = load_csv_safely(path)
+        name = path.name.lower()
+        if "majestic" in name:
+            urls, labels = df["Domain"], pd.Series(0, index=df.index)
+        elif "tranco" in name or "top-1m" in name:
+            urls, labels = df.iloc[:, 1], pd.Series(0, index=df.index)
+        elif len(df.columns) == 1:
+            urls, labels = df.iloc[:, 0], pd.Series(1, index=df.index)
+        else:
+            text_col, label_col = _get_columns(df)
+            if not text_col:
+                continue
+            urls, labels = df[text_col], df[label_col]
+            urls = urls.iloc[:, 0] if isinstance(urls, pd.DataFrame) else urls
+            labels = labels.iloc[:, 0] if isinstance(labels, pd.DataFrame) else labels
+            labels = labels.astype(str).str.lower().str.strip().map(URL_LABEL_MAP)
+        mapped = pd.DataFrame({"url": urls, "label": labels}).dropna()
+        for k, v in mapped["label"].astype(int).value_counts().items():
             totals[k] = totals.get(k, 0) + v
 
     return pd.Series(totals).sort_index()

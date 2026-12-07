@@ -5,12 +5,24 @@ __pycache__/
 .venv/
 venv/
 .env
+.env.*
+!.env.example
 .foglamp/
+.claude/
 
-data/raw/
-data/processed/
-data/tokenized/
-models/
+# Datasets: nothing in data/ is public except provenance counts and our own labels.
+# The emails and URLs belong to third parties and contain personal data.
+/data/*
+!/data/processed_v2/
+/data/processed_v2/*
+!/data/processed_v2/provenance.json
+!/data/processed_v3/
+/data/processed_v3/*
+!/data/processed_v3/provenance_v3.json
+!/data/processed_v3/phishing_pot_labels.json
+
+# Trained models (root folder only; src/models/ is code and stays public)
+/models/
 outputs/
 runs/
 wandb/
@@ -20,6 +32,7 @@ wandb/
 *.safetensors
 *.ckpt
 *.log
+/logs/
 *.pyc
 *.pyo
 
@@ -40,3 +53,22 @@ build/
 
 # Testing artifacts
 .hypothesis/
+
+# Private: paper drafts, the scripts that build them, and working notes
+/paper_workspace/
+/scripts/build_manuscript_docx.py
+/scripts/build_manuscript_tex.py
+/scripts/build_v2_tables.py
+/scripts/build_v3_tables.py
+/publication_agent_prompt.md
+CLAUDE.md
+CLAUDE.local.md
+# Paper drafts saved in the main folder by mistake, and Word/LibreOffice lock files
+/*.docx
+/*.pdf
+/*.tex
+~$*
+.~lock.*
+
+# Notebook checkpoints
+.ipynb_checkpoints/

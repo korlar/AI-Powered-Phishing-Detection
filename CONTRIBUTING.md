@@ -13,8 +13,8 @@ Thank you for your interest in contributing! This guide will help you get starte
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/yourname/phishing-detection-roberta.git
-cd phishing-detection-roberta
+git clone https://github.com/korlar/AI-Powered-Phishing-Detection.git
+cd AI-Powered-Phishing-Detection
 
 # 2. Create and activate a virtual environment
 python -m venv .venv
