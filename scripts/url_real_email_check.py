@@ -1,17 +1,7 @@
-"""How the v2 URL model scores links found in REAL emails (not URL-list datasets).
+"""Score links from real emails with the URL model, using the same steps as the app.
 
-Links come from the original .eml/.mbox files (visible URLs + HTML href targets) and go through
-the same path as the app: extract -> normalize_url -> canonical_model_input; allowlisted domains
-are skipped, as the app does.
-
-Legitimate links : Apache mailing lists (2019-2025), PhishPLENS ham (university + private mail).
-Phishing emails  : PhishPLENS phishing, phishing_pot emails labelled P (2023-2026).
-
-A phishing email may also carry harmless links (logos, real brand pages), so phishing is scored
-per EMAIL (caught if any link >= threshold); legitimate links are scored per link AND per email.
-
-Output: paper_workspace/url_real_email_check.json (v2) / url_real_email_check_v3.json (--model v3).
-Runs on CPU by default so it does not compete with a GPU training job (--device cuda to change).
+Run:    python3 scripts/url_real_email_check.py [--model v2|v3] [--device cpu|cuda]
+Output: paper_workspace/url_real_email_check.json (url_real_email_check_v3.json for v3)
 """
 
 from __future__ import annotations
@@ -123,7 +113,9 @@ def load_plens() -> list[tuple[str, str, set[str]]]:
     rows = []
     for part in ("university", "private", "crafted"):
         lab = pd.read_csv(io.BytesIO(z.read(f"{part}/labels_{part}.csv")), keep_default_na=False)
-        by_file = {Path(n).name: n for n in names if n.startswith(part + "/") and n.endswith(".eml")}
+        by_file = {
+            Path(n).name: n for n in names if n.startswith(part + "/") and n.endswith(".eml")
+        }
         for r in lab.itertuples():
             if r.file not in by_file:
                 continue
@@ -157,7 +149,9 @@ def score(urls: list[str], device: str, version: str = "v2") -> dict[str, float]
     with torch.no_grad():
         for i in range(0, len(urls), 128):
             b = urls[i : i + 128]
-            enc = tok(b, padding=True, truncation=True, max_length=128, return_tensors="pt").to(device)
+            enc = tok(b, padding=True, truncation=True, max_length=128, return_tensors="pt").to(
+                device
+            )
             p = torch.softmax(model(**enc).logits.float(), dim=-1)[:, 1].cpu().numpy()
             out.update(zip(b, p.tolist()))
             if (i // 128) % 50 == 0:
@@ -193,29 +187,42 @@ def main() -> None:
         for u in us:
             h = host(u)
             link_rows.append(
-                {"source": src, "label": lab, "url": u, "p": s[u], "shape": shape(u),
-                 "host_in_train": h in train_hosts, "domain_in_train": reg_domain(h) in train_regs}
+                {
+                    "source": src,
+                    "label": lab,
+                    "url": u,
+                    "p": s[u],
+                    "shape": shape(u),
+                    "host_in_train": h in train_hosts,
+                    "domain_in_train": reg_domain(h) in train_regs,
+                }
             )
-    L = pd.DataFrame(link_rows).drop_duplicates(["source", "url"])
+    link_df = pd.DataFrame(link_rows).drop_duplicates(["source", "url"])
 
-    res: dict = {"note": __doc__.strip().splitlines()[0], "thresholds": list(THRESHOLDS),
-                 "emails": {}, "legit_links": {}, "phishing_links_all": {}}
+    res: dict = {
+        "note": __doc__.strip().splitlines()[0],
+        "thresholds": list(THRESHOLDS),
+        "emails": {},
+        "legit_links": {},
+        "phishing_links_all": {},
+    }
     for (src, lab), g in df.groupby(["source", "label"]):
         has = g[g.urls.map(len) > 0]
         mx = np.array([max(s[u] for u in us) for us in has.urls])
         res["emails"][f"{src}|{lab}"] = {
-            "emails": len(g), "emails_with_links": len(has),
+            "emails": len(g),
+            "emails_with_links": len(has),
             **{f"any_link_ge_{t}": rate(int((mx >= t).sum()), len(has)) for t in THRESHOLDS},
         }
 
     def link_block(g: pd.DataFrame) -> dict:
         return {f"ge_{t}": rate(int((g.p >= t).sum()), len(g)) for t in THRESHOLDS}
 
-    leg = L[L.label == "legit"]
+    leg = link_df[link_df.label == "legit"]
     res["legit_links"]["all"] = link_block(leg)
     for col in ("source", "shape", "host_in_train", "domain_in_train"):
         res["legit_links"][f"by_{col}"] = {str(k): link_block(g) for k, g in leg.groupby(col)}
-    ph = L[L.label == "phishing"]
+    ph = link_df[link_df.label == "phishing"]
     res["phishing_links_all"]["all"] = link_block(ph)
     res["phishing_links_all"]["by_shape"] = {k: link_block(g) for k, g in ph.groupby("shape")}
     res["phishing_links_all"]["by_host_in_train"] = {
@@ -228,7 +235,7 @@ def main() -> None:
     tag = "" if a.model == "v2" else f"_{a.model}"
     res["model"] = f"url-roberta-{a.model}"
     OUT.with_name(f"url_real_email_check{tag}.json").write_text(json.dumps(res, indent=1))
-    L.to_csv(ROOT / f"paper_workspace/url_real_email_links{tag}.csv", index=False)
+    link_df.to_csv(ROOT / f"paper_workspace/url_real_email_links{tag}.csv", index=False)
     print(json.dumps({k: res[k] for k in ("emails", "legit_links")}, indent=1)[:6000])
     print("top flagged legit domains", res["legit_flagged_top_domains"])
 

@@ -1,20 +1,7 @@
-"""Split the v3 email pool and cap the Legitimate and Spam classes in the training split.
+"""Split the v3 email pool 70/15/15 and cap Legitimate and Spam in the training split.
 
-Input: data/processed_v3/email_pool.csv (src/preprocess/build_v3_email.py).
-
-  * Split 70/15/15 (seed 42) over near-duplicate groups (first 300 alphanumeric characters),
-    so near-identical emails never sit in two splits. Groups are stratified by label + source.
-  * Balancing (author decision 2026-12-06, real data only, no synthetic): a budget of 35,000
-    emails per majority class over the whole pool (--pool-cap; 50,000 was tried first and
-    replaced), i.e. 70% of it (24,500) for Legitimate and for Spam in the training split. Every source is sampled at the same rate, so no source is
-    lost. All phishing is kept. Validation and test keep the natural class mix.
-  * Inverse-frequency class weights for the capped training split are recorded for training.
-
-Outputs: data/processed_v3/email_{train,validation,test}.csv and the "splits" key of
-data/processed_v3/provenance_v3.json.
-
-Usage:
-    python3 -m src.preprocess.split_v3_email [--pool-cap 35000]
+Run:    python3 -m src.preprocess.split_v3_email [--pool-cap 35000]
+Output: data/processed_v3/email_{train,validation,test}.csv
 """
 
 from __future__ import annotations

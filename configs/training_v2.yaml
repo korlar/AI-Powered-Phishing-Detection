@@ -1,4 +1,4 @@
-# v2: identical hyperparameters to training.yaml; only the corrected data (data/processed_v2) and output dirs differ.
+# v2: same hyperparameters as training.yaml, trained on data/processed_v2.
 email:
   model_name_or_path: "roberta-base"
   output_dir: "models/email-roberta-v2"

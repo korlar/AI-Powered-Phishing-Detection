@@ -1,27 +1,7 @@
-"""Evaluate the v1, v2 and v3 email models on the v3 and v2 email test splits.
+"""Evaluate the v1, v2 and v3 email models on the v3 and v2 test sets.
 
-Parts (run all, or one with --part):
-  probs     GPU: softmax probabilities of each model on each test split, cached in
-            data/processed_v3/eval_probs/{model}_on_{split}.npy (labels/sources come from the
-            tokenized datasets, so order is guaranteed).
-  report    CPU: metrics from the cached probabilities -> paper_workspace/v3_results.json.
-  shortcut  GPU: does a model use the Nazario collector address (jose@monkey.org) as a phishing cue?
-            (a) v2 test phishing emails containing it, scored as-is and with it scrubbed;
-            (b) 1,000 Legitimate + 1,000 Spam v2 test emails with "jose@monkey.org " prepended.
-            Merged into v3_results.json["collector_address_shortcut"].
-
-Why subsets: v3 re-split the pool, so v3 test items can be in v1/v2 training data, and v2 test
-items can be in v3 training data. Every item is matched against each model's training split by
-near-duplicate key (first 300 alphanumeric characters after the v3 cleaning/scrub), and the
-headline comparison uses items seen by NONE of the three models ("unseen_by_all").
-
-Reported per (split, model, subset): argmax metrics, serving rule (tau = 0.70), binary
-Legitimate-vs-unwanted, phishing ROC/PR-AUC, legit->phishing false-positive rate, per source;
-plus paired 1,000-resample bootstrap 95% CIs for v3 - v2 and v3 - v1 on unseen_by_all.
-
-Usage:
-    python3 scripts/evaluate_v3_email.py            # probs + report
-    python3 scripts/evaluate_v3_email.py --part report
+Run:    python3 scripts/evaluate_v3_email.py [--part probs|report|shortcut]
+Output: paper_workspace/v3_results.json (probabilities cached in data/processed_v3/eval_probs/)
 """
 
 from __future__ import annotations

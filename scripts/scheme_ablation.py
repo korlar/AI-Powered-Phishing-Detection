@@ -1,21 +1,7 @@
-"""Scheme-prefix sensitivity of URL-RoBERTa and its effect on the email override rule.
+"""Test how adding or removing "https://" changes v1 URL scores and the email override.
 
-Background: in the URL training split, 48.95% of malicious URLs start with a scheme
-("http://", "https://", ...) versus 3.42% of benign URLs, because benign data comes
-mostly from bare-domain popularity lists. At inference, normalize_url() prepends
-"https://" to every URL, so every link extracted from an email carries a feature the
-model associates with the malicious class.
-
-Experiments:
-  A. URL test split: score benign URLs that lack a scheme with and without "https://"
-     prepended, and malicious URLs that have a scheme with and without it stripped.
-  B. Email override ablation (replicates scripts/reproduce_benchmarks.py, benchmark 4):
-     score each extracted URL (i) as normalised (baseline; must reproduce
-     reviewer_benchmarks.json) and (ii) with the scheme removed, then compare.
-
-Usage:
-    python3 scripts/scheme_ablation.py
-Writes paper_workspace/scheme_ablation.json.
+Run:    python3 scripts/scheme_ablation.py
+Output: paper_workspace/scheme_ablation.json
 """
 
 from __future__ import annotations

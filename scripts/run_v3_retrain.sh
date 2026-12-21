@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-# Resumable retraining of the v3 email model: tokenization -> class-weighted training. URL model stays v2.
-# Prerequisites: python3 -m src.preprocess.build_system_emails && python3 -m src.preprocess.build_v3_retrain
-# Safe to re-run after an interruption: finished stages are skipped, training resumes from its checkpoint.
+# v3-R email model: tokenize, then train. Needs build_system_emails and build_v3_retrain first. Re-run to resume.
 #   nohup bash scripts/run_v3_retrain.sh >> logs/v3_retrain.log 2>&1 &
 set -euo pipefail
 cd "$(dirname "$0")/.."

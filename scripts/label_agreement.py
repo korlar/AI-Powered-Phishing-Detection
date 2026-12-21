@@ -1,18 +1,7 @@
-"""Human check of the v3 labels: make a blind spreadsheet, then score agreement.
+"""Make the blind label-check sheet and score it against the existing v3 labels.
 
-  --make   mix the 100 Spam -> Phishing sample emails (spam_phishing_check.py) with a simple random
-           sample (seed 42) of the labelled phishing_pot emails, shuffle them, and write
-             paper_workspace/label_check/label_check.xlsx   (to fill in; existing labels not shown)
-             data/processed_v3/label_check_key.json         (row -> item and existing label)
-           Both contain or point to third-party email and are git-ignored.
-  --score  compare the filled-in sheet with the existing labels, per set: agreement with a Wilson 95%
-           interval, Cohen's kappa, confusion counts -> paper_workspace/v3_label_check.json.
-  --score-ai  same comparison for a second AI pass over the sheet (label_check_ai_pass2.json) ->
-           paper_workspace/v3_label_recheck_ai.json. AI self-consistency, never a human check.
-
-Needs openpyxl. Usage:
-    python3 scripts/label_agreement.py --make [--n-pot 200] [--force]
-    python3 scripts/label_agreement.py --score
+Run:    python3 scripts/label_agreement.py --make | --score | --score-ai
+Output: paper_workspace/label_check/label_check.xlsx, v3_label_check.json, v3_label_recheck_ai.json
 """
 
 from __future__ import annotations

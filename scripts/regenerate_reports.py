@@ -1,24 +1,7 @@
-"""Regenerate the evaluation figures in reports/ from the single
-source of truth used by the manuscript tables: paper_workspace/reviewer_benchmarks.json.
+"""Redraw the model result figures in reports/ from the saved evaluation JSON.
 
-Why: the original PNGs were produced by src/models/generate_report.py in an FP32 run,
-while the manuscript tables come from the FP16 benchmark run (scripts/reproduce_benchmarks.py).
-The two differ by one borderline sample, so figures and tables disagreed. Plotting from the
-same JSON guarantees they match exactly. No model inference is needed.
-
-Outputs (reports/):
-    email_confusion_matrix.png         Email-RoBERTa, argmax, N = 60,974
-    email_classification_report.png    per-class P/R/F1 for the same matrix
-    url_confusion_matrix.png           URL-RoBERTa, threshold 0.50, N = 217,419
-    url_classification_report.png      per-class P/R/F1 for the same matrix
-    v2_email_v1_vs_v2.png              v1 vs v2 Email-RoBERTa on the v2 test split (from v2_results.json)
-    v3_email_v2_vs_v3.png              v2 vs v3 Email-RoBERTa on unseen v3 test items (from v3_results.json)
-    v2_email_model_report.png          v2 email model on the v2 test split: confusion matrix + P/R/F1
-    v3_email_model_report.png          v3 email model on the v3 test split: confusion matrix + P/R/F1
-    v2_url_v1_vs_v2.png                v1 vs v2 URL-RoBERTa at 0.85 on the host-disjoint v2 test split
-
-Usage:
-    python3 scripts/regenerate_reports.py
+Run:    python3 scripts/regenerate_reports.py
+Output: reports/ (v1, v2 and v3 model figures)
 """
 
 from __future__ import annotations
@@ -162,25 +145,25 @@ def main() -> None:
         email_cm,
         EMAIL_CLASSES,
         f"v1 Email-RoBERTa confusion matrix (argmax, N = {n_e:,})",
-        OUT / "email_confusion_matrix.png",
+        OUT / "v1_email_confusion_matrix.png",
     )
     save_class_report(
         email_cm,
         EMAIL_CLASSES,
         f"v1 Email-RoBERTa per-class metrics (N = {n_e:,})",
-        OUT / "email_classification_report.png",
+        OUT / "v1_email_classification_report.png",
     )
     save_cm(
         url_cm,
         URL_CLASSES,
         f"v1 URL-RoBERTa confusion matrix (threshold 0.50, N = {n_u:,})",
-        OUT / "url_confusion_matrix.png",
+        OUT / "v1_url_confusion_matrix.png",
     )
     save_class_report(
         url_cm,
         URL_CLASSES,
         f"v1 URL-RoBERTa per-class metrics (threshold 0.50, N = {n_u:,})",
-        OUT / "url_classification_report.png",
+        OUT / "v1_url_classification_report.png",
     )
 
     for label, cm, classes in (
@@ -247,7 +230,7 @@ def main() -> None:
             save_model_report(
                 cm,
                 EMAIL_CLASSES,
-                f"{ver} email model on the {ver} test split",
+                f"{ver} Email-RoBERTa on the {ver} test split",
                 OUT / f"{ver}_email_model_report.png",
             )
     print(f"Figures written to {OUT}")

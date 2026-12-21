@@ -1,9 +1,7 @@
-"""Reproduce all five supplemental empirical benchmarks reported in the paper:
-1. Benchmark 1: Classical Lexical Baselines (TF-IDF + LogisticRegression / LinearSVC)
-2. Benchmark 2: GPU Inference Latency & Gradient Saliency Overhead (N=200 / Batch-32)
-3. Benchmark 3: Threshold Sensitivity Sweep, ROC-AUC, PR-AUC, 15-Bin ECE, and Brier Score
-4. Benchmark 4: End-to-End Hierarchical URL Precedence Override Ablation (N=16,650 & N=60,974)
-5. Benchmark 5: URL Length & Path-Structure Confounding Diagnostic (N=217,419)
+"""Run the v1 benchmarks: baselines, latency, thresholds, URL override and URL length.
+
+Run:    python3 scripts/reproduce_benchmarks.py
+Output: paper_workspace/reviewer_benchmarks.json
 """
 
 from __future__ import annotations

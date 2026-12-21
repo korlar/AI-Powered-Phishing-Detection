@@ -1,17 +1,7 @@
-"""Draw the two architecture figures (offline pipeline, runtime architecture).
+"""Draw the offline pipeline and runtime architecture figures; all counts are read from JSON.
 
-Dataset counts are read from JSON, never typed here:
-  paper_workspace/v1_corpus_counts.json   (written by --count-v1 from the v1 raw and processed CSVs)
-  data/processed_v2/provenance.json       (src/preprocess/build_v2_corpora.py)
-  data/processed_v3/provenance_v3.json    (src/preprocess/build_v3_email.py, split_v3_email.py)
-  data/processed_v3_url/provenance_v3_url.json (src/preprocess/build_v3_url.py)
-Training settings are read from configs/training*.yaml.
-
-Writes docs/Architectural_Framework/Part1_Offline_Pipeline.png and Part2_Runtime_Architecture.png.
-
-Usage:
-    python3 scripts/draw_architecture.py --count-v1   # once, or when the v1 data changes (slow)
-    python3 scripts/draw_architecture.py
+Run:    python3 scripts/draw_architecture.py  (add --count-v1 once to recount the v1 data)
+Output: docs/Architectural_Framework/Part1_Offline_Pipeline.png, Part2_Runtime_Architecture.png
 """
 
 from __future__ import annotations
@@ -250,7 +240,10 @@ def offline() -> None:
             ),
             (
                 "URL by registrable domain",
-                "URL " + " / ".join(f"{v3u['splits'][k]['rows']:,}" for k in ("train", "validation", "test")),
+                "URL "
+                + " / ".join(
+                    f"{v3u['splits'][k]['rows']:,}" for k in ("train", "validation", "test")
+                ),
             ),
         ],
         [
@@ -260,7 +253,12 @@ def offline() -> None:
             ("URL-RoBERTa v3", "served by default"),
         ],
     ]
-    heads = ["v1: original benchmark", "v2: corrected benchmark", "v3: expanded email", "v3 URL: rebuilt URL"]
+    heads = [
+        "v1: original benchmark",
+        "v2: corrected benchmark",
+        "v3: expanded email",
+        "v3 URL: rebuilt URL",
+    ]
     colors = [GREY, BLUE, GREEN, TEAL]
 
     fig_w, fig_h = 9.55, 5.66
@@ -295,7 +293,15 @@ def offline() -> None:
         arrow(ax, [(x + cw, y + 0.15), (x + cw + gap, y + 0.15)])
     # v3 URL is rebuilt from the v2 URL sources: branch arrow from the v2 header
     top = y + 0.3
-    arrow(ax, [(xs[1] + cw / 2, top), (xs[1] + cw / 2, top + 0.16), (xs[3] + cw / 2, top + 0.16), (xs[3] + cw / 2, top)])
+    arrow(
+        ax,
+        [
+            (xs[1] + cw / 2, top),
+            (xs[1] + cw / 2, top + 0.16),
+            (xs[3] + cw / 2, top + 0.16),
+            (xs[3] + cw / 2, top),
+        ],
+    )
 
     def shared(y: float, h: float, name: str, title: str, body: str) -> None:
         box(ax, left, y, right - left, h, title, body, ORANGE)

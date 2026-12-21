@@ -1,21 +1,7 @@
-"""Training data for the retrained v3 email model: v3 plus modern legitimate email.
+"""Build the v3-R data: v3 with part of the older legitimate email swapped for recent email.
 
-Why: in tests through the app, v3 called many modern legitimate emails phishing, because its
-recent emails were nearly all phishing. No email here is AI-generated.
-
-Added Legitimate sources (data/modern_email_sources/):
-  system_templates  real system messages from open-source software, blanks filled with invented
-                    details (build_system_emails.py): NOT emails that people received
-  markup_gmail      newsletters in The Markup's test inbox, 2019-2020, not marked spam by Gmail
-  apache_lists      Apache public mailing lists, 2019-2026
-
-Rules: phishing and spam training rows are those of v3. Legitimate stays at 24,500: up to
-MODERN_CAP of the new emails replace old ones, removed at the same rate from every old source.
-Whole systems, senders and mailing lists are held out for validation and test. The v3
-validation and test rows are unchanged, with the held-out modern emails kept in separate files
-("modern") and appended to validation only. PhishPLENS is never read here.
-
-Output: data/processed_v3r/{email_train,email_validation,email_test,modern_test}.csv, provenance.json
+Run:    python3 -m src.preprocess.build_v3_retrain
+Output: data/processed_v3r/ (splits, modern_test.csv, provenance.json)
 """
 
 from __future__ import annotations

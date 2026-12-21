@@ -1,26 +1,7 @@
-"""Import the author's own Gmail (Google Takeout) as modern legitimate email, privately.
+"""Import own Gmail (Google Takeout) as scrubbed automated email; prints counts only.
 
-PRIVACY RULES (the author's personal mailbox):
-  * Reads only private_email/takeout/ (Takeout .zip files or .mbox files) and writes only to
-    private_email/cleaned/. Both are ignored by git and Docker.
-  * Prints COUNTS ONLY: no subject, body, name, address or sender domain is ever printed. Errors
-    are reported by type and count, never with the message that caused them.
-  * Keeps only automated mail sent TO the owner (bank alerts, receipts, notices, newsletters):
-    sent mail, drafts, chats, spam, trash and person-to-person mail are dropped.
-  * Scrubs before saving: the owner's addresses and names, every email address, every number of
-    4+ digits (accounts, cards, phones, codes; years 1990-2035 kept), and URL paths and queries
-    (they often carry personal tokens). Replacements are random realistic values, not a fixed
-    placeholder, so the scrub cannot become a "legitimate" cue for the model.
-  * Text form matches the other training data: body only, HTML stripped, lowercased, English only.
-
-Outputs (all in private_email/cleaned/):
-  own_emails.csv        text, sender_domain, category, year, msg_hash (SHA-256 of Message-ID)
-  sender_domains.csv    kept emails per sender domain (open it yourself; it is not printed)
-  review_sample.txt     30 random scrubbed emails for the author to check in their own editor
-  summary.json          counts only (safe to share)
-
-Usage (run it yourself in the terminal):
-    python3 -m src.preprocess.import_own_emails
+Run:    python3 -m src.preprocess.import_own_emails
+Output: private_email/cleaned/ (ignored by git and Docker)
 """
 
 from __future__ import annotations

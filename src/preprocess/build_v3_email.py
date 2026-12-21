@@ -1,32 +1,7 @@
-"""Build the v3 email pool: the v2 email corpus plus newly collected real phishing.
+"""Build the v3 email pool: the v2 emails plus new real phishing from three sources.
 
-v2 (build_v2_corpora.py) is left untouched. v3 adds, on top of data/processed_v2/email_cleaned.csv:
-
-  * Nazario phishing corpus (full archive, 1999-2025, CC BY 4.0), label 2.
-  * PhishFuzzer human-written seed emails (Toth et al., CC BY-NC 4.0): Valid -> 0, Spam -> 1,
-    Phishing -> 2. Only English records.
-  * phishing_pot (CC BY-NC 4.0) English emails (extract_phishing_pot.py), labelled P/S/U
-    by file name (data/processed_v3/phishing_pot_labels.json): P -> 2, S -> 1, U excluded.
-  * PhishFuzzer LLM-rephrased emails are written to a separate file (email_synthetic.csv)
-    and are NOT part of the pool.
-
-Cleaning applied to the new sources (same text form as v2: lowercased body only):
-  * HTML stripped; forward headers ("De: ... Assunto:") removed; collector / honeypot addresses
-    and names removed so they cannot act as label cues.
-  * English filter: >= 20 words and English stop-word share > 0.08.
-  * The same address scrub is applied to the v2 rows in the pool: 597 v2 Nazario phishing
-    texts contain the collector address (jose@monkey.org), a label shortcut.
-  * Near-duplicate key (first 300 alphanumeric characters) removes repeats within the new
-    sources and anything already in v2.
-  * Texts that end up with more than one label are dropped (as in v2).
-
-No balancing and no split are done here; that is decided after looking at the distribution.
-
-Outputs: data/processed_v3/email_pool.csv (text, label, source, origin),
-data/processed_v3/email_synthetic.csv, data/processed_v3/provenance_v3.json.
-
-Usage:
-    python3 -m src.preprocess.build_v3_email
+Run:    python3 -m src.preprocess.build_v3_email
+Output: data/processed_v3/email_pool.csv, provenance_v3.json
 """
 
 from __future__ import annotations

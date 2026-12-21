@@ -1,20 +1,7 @@
-"""Class-distribution pie charts for the v2 corpora and the v3 email pool, in the v1 style.
+"""Distribution figures for the v2 email and URL data and the v3 email data.
 
-Reads only provenance JSON (no raw data):
-  data/processed_v2/provenance.json  (src/preprocess/build_v2_corpora.py)
-  data/processed_v3/provenance_v3.json (src/preprocess/build_v3_email.py)
-  data/processed_v3r/provenance.json  (src/preprocess/build_v3_retrain.py)
-
-Writes:
-  reports/v2_email_distribution_pie.png  mapped sources -> cleaned
-  reports/v2_url_distribution_pie.png    mapped sources -> cleaned -> balanced
-  reports/v3_email_distribution_pie.png  v3 pool -> modern Legitimate added -> training mix; train / val / test
-                                         (retrained v3; the first v3 figure is kept as
-                                         reports/v3_email_distribution_pie_before_retrain.png)
-  paper_workspace/distribution_counts.json  every number shown in the figures
-
-Usage:
-    python3 scripts/plot_distributions_v2_v3.py
+Run:    python3 scripts/plot_distributions_v2_v3.py
+Output: reports/v2_*_distribution.png, reports/v3_email_distribution*.png, distribution_counts.json
 """
 
 from __future__ import annotations
@@ -103,7 +90,7 @@ def main() -> None:
     fig.suptitle("v2 Email Dataset Distribution", fontsize=18, fontweight="bold", y=1.02)
     _draw_pie(a, e_src, EMAIL_COLORS, EMAIL_NAMES, f"Mapped Sources, Before Dedup ({n(e_src)})")
     _draw_pie(b, e_clean, EMAIL_COLORS, EMAIL_NAMES, f"Cleaned (After Dedup) ({n(e_clean)})")
-    save(fig, "v2_email_distribution_pie.png")
+    save(fig, "v2_email_distribution.png")
     out["v2_email"] = {"mapped_sources": e_src.to_dict(), "cleaned": e_clean.to_dict()}
 
     # v2 URL
@@ -123,7 +110,7 @@ def main() -> None:
     _draw_pie(a, u_src, URL_COLORS, URL_NAMES, f"Mapped Sources ({n(u_src)})")
     _draw_pie(b, u_clean, URL_COLORS, URL_NAMES, f"Cleaned (After Dedup) ({n(u_clean)})")
     _draw_pie(c, u_bal, URL_COLORS, URL_NAMES, f"Balanced (Undersampled) ({n(u_bal)})")
-    save(fig, "v2_url_distribution_pie.png")
+    save(fig, "v2_url_distribution.png")
     out["v2_url"] = {
         "mapped_sources": u_src.to_dict(),
         "cleaned_unbalanced": u_clean.to_dict(),
@@ -136,6 +123,19 @@ def main() -> None:
     v3_syn = series(V3["synthetic_separate"]["class_counts"])
     sp = V3["splits"]["split_class_counts"]
     v3_tr, v3_va, v3_te = (series(sp[s]) for s in ("train", "validation", "test"))
+    fig, axes = plt.subplots(2, 3, figsize=(21, 14))
+    fig.suptitle("v3 Email Dataset Distribution", fontsize=18, fontweight="bold", y=1.01)
+    _draw_pie(axes[0, 0], e_clean, EMAIL_COLORS, EMAIL_NAMES, f"v2 Cleaned ({n(e_clean)})")
+    _draw_pie(axes[0, 1], v3_new, EMAIL_COLORS, EMAIL_NAMES, f"New Real Emails ({n(v3_new)})")
+    _draw_pie(axes[0, 2], v3_pool, EMAIL_COLORS, EMAIL_NAMES, f"v3 Cleaned Pool ({n(v3_pool)})")
+    cap = V3["splits"]["train_cap_per_majority_class"]
+    _draw_pie(
+        axes[1, 0], v3_tr, EMAIL_COLORS, EMAIL_NAMES, f"Train, capped at {cap:,} ({n(v3_tr)})"
+    )
+    _draw_pie(axes[1, 1], v3_va, EMAIL_COLORS, EMAIL_NAMES, f"Validation, natural ({n(v3_va)})")
+    _draw_pie(axes[1, 2], v3_te, EMAIL_COLORS, EMAIL_NAMES, f"Test, natural ({n(v3_te)})")
+    save(fig, "v3_email_distribution.png")
+
     sp_r = V3R["split_class_counts"]
     r_tr, r_va, r_te = (series(sp_r[s]) for s in ("train", "validation", "test"))
     by = V3R["train_legitimate_by_origin"]
@@ -148,7 +148,7 @@ def main() -> None:
     ]
     fig, axes = plt.subplots(2, 3, figsize=(21, 14))
     fig.suptitle(
-        "v3 Email Dataset Distribution (retrained with modern legitimate email)",
+        "v3 Email Dataset Distribution (retrained)",
         fontsize=18,
         fontweight="bold",
         y=1.01,
@@ -166,7 +166,7 @@ def main() -> None:
     _draw_pie(axes[1, 0], r_tr, EMAIL_COLORS, EMAIL_NAMES, f"Train, capped at {cap:,} ({n(r_tr)})")
     _draw_pie(axes[1, 1], r_va, EMAIL_COLORS, EMAIL_NAMES, f"Validation, natural ({n(r_va)})")
     _draw_pie(axes[1, 2], r_te, EMAIL_COLORS, EMAIL_NAMES, f"Test, natural ({n(r_te)})")
-    save(fig, "v3_email_distribution_pie.png")
+    save(fig, "v3_email_distribution_retrained.png")
     out["v3_email_retrained"] = {
         "train": r_tr.to_dict(),
         "validation": r_va.to_dict(),

@@ -294,7 +294,7 @@
   }
  },
  "ip_share_cap": 0.02,
- "balancing_decision": "author 2026-12-20: option B (shape x length matching), cut to v2 size, malicious IP capped at 2%, 70/15/15 split by registrable domain",
+ "balancing_decision": "2026-12-20: option B (shape x length matching), cut to v2 size, malicious IP capped at 2%, 70/15/15 split by registrable domain",
  "matched_rows_before_size_cap": 1607263,
  "shape_length_match": {
   "bare|16-25": {

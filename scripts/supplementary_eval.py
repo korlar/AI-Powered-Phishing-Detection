@@ -1,20 +1,7 @@
-"""Supplementary validity analyses requested during manuscript review.
+"""v1 results on unseen vs seen URL hosts, and v1 email results per source.
 
-1. URL-RoBERTa on test URLs whose hostname never appears in the training split
-   ("unseen hosts") versus test URLs whose hostname does ("seen hosts").
-2. Email-RoBERTa per-source breakdown: every test email is traced back to the raw
-   dataset that contributed it (the first file in ingestion order, because
-   clean_and_map.py keeps the first copy of a duplicated text).
-3. Cross-source label conflicts: identical email texts that different raw datasets
-   label differently (preprocessing silently keeps the first label).
-
-Inference reuses the FP16 loop from scripts/reproduce_benchmarks.py on the same
-pre-tokenized test splits, and checks that the resulting confusion matrices
-reproduce reviewer_benchmarks.json before reporting anything.
-
-Usage:
-    python3 scripts/supplementary_eval.py
-Writes paper_workspace/supplementary_eval.json.
+Run:    python3 scripts/supplementary_eval.py
+Output: paper_workspace/supplementary_eval.json
 """
 
 from __future__ import annotations

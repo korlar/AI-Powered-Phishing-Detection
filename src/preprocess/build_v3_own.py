@@ -1,25 +1,7 @@
-"""Steps 4-5: add the author's own (scrubbed) emails to the retrained-v3 training data, privately.
+"""Add the scrubbed own emails to the v3-R training data, split by sender; prints counts only.
 
-Reads  data/processed_v3r/email_{train,validation,test}.csv  (retrained v3 splits)
-       private_email/cleaned/own_emails.csv                  (from import_own_emails.py)
-Writes private_email/data_v3o/email_{train,validation,test}.csv, own_test.csv, provenance.json
-       (inside private_email/, because the files contain the author's email; never in data/).
-
-What it does, step by step (each step prints its counts):
-  1. Drops own emails that are already in the v3 data (same near-duplicate key).
-  2. Splits own emails BY SENDER DOMAIN: about 20% of emails go to test, 10% to validation, 70% to
-     training, and no sender is in more than one part. The test then asks: does the model cope with
-     senders it has never seen?
-  3. Caps each sender's emails in training (default 50), so one bank or shop cannot dominate.
-  4. Swaps the own training emails in for the same number of OLDER legitimate emails (origin v2),
-     so the Legitimate class stays at 24,500: class sizes and class weights are unchanged.
-  5. Validation = retrained-v3 validation + own validation senders.
-     Test = retrained-v3 test (unchanged) and, separately, own_test.csv (held-out senders).
-
-PRIVACY: prints counts only (no text, no names, no sender domains).
-
-Usage (run it yourself):
-    python3 -m src.preprocess.build_v3_own [--test-share 0.2] [--val-share 0.1] [--per-sender-cap 50] [--max-own 3000]
+Run:    python3 -m src.preprocess.build_v3_own [--per-sender-cap 50]
+Output: private_email/data_v3o/ (never under data/)
 """
 
 from __future__ import annotations
@@ -125,7 +107,7 @@ def build(own: pd.DataFrame, tr: pd.DataFrame, va: pd.DataFrame, te: pd.DataFram
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Add the author's own emails to the v3 training data")
+    ap = argparse.ArgumentParser(description="Add own emails to the v3-R training data")
     ap.add_argument("--test-share", type=float, default=0.2)
     ap.add_argument("--val-share", type=float, default=0.1)
     ap.add_argument("--per-sender-cap", type=int, default=50)

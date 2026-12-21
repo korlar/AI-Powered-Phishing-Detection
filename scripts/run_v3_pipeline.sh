@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-# Resumable v3 email pipeline: tokenization -> email training (class-weighted). URL model stays v2.
-# Prerequisites: python3 -m src.preprocess.build_v3_email && python3 -m src.preprocess.split_v3_email
-# Safe to re-run after an interruption: finished stages are skipped, training resumes from its checkpoint.
+# v3 email pipeline: tokenize, then train. Needs build_v3_email and split_v3_email first. Re-run to resume.
 #   nohup bash scripts/run_v3_pipeline.sh >> logs/v3_pipeline.log 2>&1 &
 set -euo pipefail
 cd "$(dirname "$0")/.."

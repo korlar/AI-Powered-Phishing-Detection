@@ -1,13 +1,7 @@
-"""Age and origin of the real emails that v3 adds to the v2 corpus.
+"""Find the year and origin of the real emails added in v3.
 
-Nazario: archive file of each added email (yearly files 2015-2025; undated older mbox files, whose
-message Date headers are summarised). PhishFuzzer: upstream Source and Year fields.
-phishing_pot: year of the Date header of each added phishing email.
-Added emails are matched to the raw records with the same cleaning and near-duplicate key as
-src/preprocess/build_v3_email.py. Output: paper_workspace/v3_source_years.json.
-
-Usage:
-    python3 scripts/v3_source_years.py
+Run:    python3 scripts/v3_source_years.py
+Output: paper_workspace/v3_source_years.json
 """
 
 from __future__ import annotations

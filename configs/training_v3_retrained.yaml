@@ -1,5 +1,5 @@
-# Retrained v3 email model: training_v3.yaml hyperparameters, data from src/preprocess/build_v3_retrain.py
-# (about 9,500 old legitimate training emails replaced by modern ones). Weights from data/processed_v3r/provenance.json.
+# v3-R email model: same hyperparameters as training_v3.yaml, trained on data/processed_v3r.
+# class_weights come from data/processed_v3r/provenance.json.
 email:
   model_name_or_path: "roberta-base"
   output_dir: "models/email-roberta-v3-retrained"

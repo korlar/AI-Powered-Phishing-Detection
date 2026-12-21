@@ -1,9 +1,7 @@
-"""Where does the v2 URL model go wrong? Uses v2 VALIDATION only; the test split is not touched.
+"""Break down the v2 URL model's errors on the validation set (the test set is not used).
 
-Scores data/tokenized_v2/url/validation with models/url-roberta-v2 (cached), then breaks down
-missed malicious URLs and false alarms at the serving threshold (0.85).
-Output: paper_workspace/url_error_analysis.json; misclassified rows with scores go to
-data/processed_v2/url_validation_errors.csv (git-ignored).
+Run:    python3 scripts/url_error_analysis.py
+Output: paper_workspace/url_error_analysis.json
 """
 
 import json
@@ -123,9 +121,10 @@ def main() -> None:
             print(f"\n== {k}\n{pd.DataFrame(v).T.to_string()}")
         else:
             print(f"\n== {k}: {v}")
-    show = lambda g, n: [
-        re.sub(r"\s", " ", u)[:110] for u in g.url.sample(min(n, len(g)), random_state=42)
-    ]  # noqa: E731
+
+    def show(g: pd.DataFrame, n: int) -> list[str]:
+        return [re.sub(r"\s", " ", u)[:110] for u in g.url.sample(min(n, len(g)), random_state=42)]
+
     for s, g in miss.groupby("source"):
         print(f"\nMISSED {s}", *show(g, 14), sep="\n  ")
     for s, g in ben[ben.p >= TAU].groupby("source"):
