@@ -20,6 +20,9 @@ venv/
 /data/processed_v3/*
 !/data/processed_v3/provenance_v3.json
 !/data/processed_v3/phishing_pot_labels.json
+!/data/processed_v3_url/
+/data/processed_v3_url/*
+!/data/processed_v3_url/provenance_v3_url.json
 
 # Trained models (root folder only; src/models/ is code and stays public)
 /models/
@@ -72,3 +75,6 @@ CLAUDE.local.md
 
 # Notebook checkpoints
 .ipynb_checkpoints/
+
+# Author's personal email: never commit (also blocked by private_email/.gitignore)
+/private_email/

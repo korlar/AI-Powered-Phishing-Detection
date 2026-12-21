@@ -97,3 +97,35 @@ def test_inference_explain(mock_transformers):
     assert "word" in explanations[0]
     assert "importance" in explanations[0]
     assert isinstance(explanations[0]["importance"], float)
+
+
+@pytest.mark.parametrize(
+    ("probs", "phish", "message", "confidence"),
+    [
+        # Phishing wins below the 0.70 threshold: label Phishing, confidence is p_phish (was 1 - p_phish).
+        ((0.30, 0.10, 0.60), True, "Phishing detected (low confidence)", 0.60),
+        ((0.02, 0.03, 0.95), True, "Phishing detected", 0.95),
+        ((0.20, 0.55, 0.25), False, "Spam detected (low confidence)", 0.55),
+        ((0.90, 0.05, 0.05), False, "Content appears safe", 0.90),
+        # Legitimate wins with a split threat score: confidence is p_legit, never near zero.
+        ((0.40, 0.35, 0.25), False, "Content appears safe (low confidence)", 0.40),
+    ],
+)
+def test_email_result_uses_winning_class(probs, phish, message, confidence):
+    from backend.core.inference import email_result
+
+    assert email_result(*probs) == (phish, message, confidence)
+
+
+def test_email_confidence_matches_aggregator_label(mock_transformers):
+    """The confidence shown must belong to the label the aggregator gives (argmax)."""
+    from src.pipeline.aggregator import aggregate
+
+    tokenizer, model = mock_transformers
+    # softmax of these logits: Phishing wins with about 0.58 (< 0.70)
+    model.return_value = MockOutput(torch.tensor([[0.0, -0.5, 0.6]]))
+    pred = PhishingDetector(model_path="dummy/path").predict("hello world")
+    verdict = aggregate(pred, [])
+    assert verdict.label == "Phishing"
+    assert verdict.confidence == pred["class_scores"]["phishing"]
+    assert verdict.confidence > 0.5

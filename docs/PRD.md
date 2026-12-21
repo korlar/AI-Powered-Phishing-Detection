@@ -77,7 +77,11 @@ v2 excludes `Teddyha`, `luongnv89`, `NatalieBob`, and `shivahoody007` (see the p
 | **Hugging Face Hub** | `pirocheto/phishing-url` | Benign / Phishing | Programmatic URL dataset |
 | **PhishTank** | `PhishTank.csv` | Phishing | Active phishing links feed |
 | **URLhaus** | `urlhaus_recent.csv` | Malware / Phishing | Threat intelligence malware links feed (contributes 0 rows: its `url_status` column is mis-detected as the label and all values are unmapped) |
-| **Majestic Million** | `majestic_million.csv` | Benign | Standard benign baseline domains |
+| **Majestic Million** | `majestic_million.csv` | Benign | Standard benign baseline domains (v1, v2 only) |
+| **Common Crawl (v3 URL)** | `data/url_v3_sources/commoncrawl/` (CC-MAIN-2026-47) | Benign | Crawled page URLs with paths; host/domain on no malicious list |
+| **Tranco 2026 (v3 URL)** | `data/url_v3_sources/tranco/` | Benign | Replaces the older popularity lists |
+| **Links in v2 legitimate emails (v3 URL)** | extracted from the v2 email corpus | Benign | Real links from legitimate email (mostly 2002-2008) |
+| **Phishing.Database / PhishTank / OpenPhish (v3 URL)** | `data/url_v3_sources/{phishing_database,phishtank,openphish}/` | Phishing | Feeds retrieved 20 December 2026 |
 
 ### 5.3 Data Processing Rules
 
@@ -132,7 +136,7 @@ The model library is Hugging Face Transformers. The only fine-tuned transformer 
 - Classes: Legitimate, Phishing
 - Max sequence length: 128 tokens
 - Input: normalized URL string
-- Output directory: `models/url-roberta`
+- Output directory: `models/url-roberta` (v1), `models/url-roberta-v2` (v2), `models/url-roberta-v3` (v3 URL corpus, shape- and length-matched; served)
 
 ### 7.3 Training Defaults
 
@@ -170,9 +174,11 @@ Evaluation must be reported separately for:
 
 ### 8.2 Actual Evaluation Results
 
-> **Update (v2, served by default):** the app now uses `models/email-roberta-v2` and `models/url-roberta-v2`, retrained on the corrected benchmark (see the paper, Section 8). Email: 99.05% accuracy, 0.9430 macro F1, 93.59% phishing recall (N = 60,734, 733 phishing). URL (host-disjoint split, threshold 0.85): 0.9207 macro F1, 1.22% FPR (N = 166,991). The URL-to-email override is disabled by default (`URL_OVERRIDE_ENABLED=false`). The v1 figures below are kept for reference.
+> **Update (v2; the email model is still served, the URL model was replaced by v3 on 2026-12-21):** the app now uses `models/email-roberta-v2` and `models/url-roberta-v2`, retrained on the corrected benchmark (see the paper, Section 8). Email: 99.05% accuracy, 0.9430 macro F1, 93.59% phishing recall (N = 60,734, 733 phishing). URL (host-disjoint split, threshold 0.85): 0.9207 macro F1, 1.22% FPR (N = 166,991). The URL-to-email override is disabled by default (`URL_OVERRIDE_ENABLED=false`). The v1 figures below are kept for reference.
 
 > **Update (v3 email model, optional):** `models/email-roberta-v3` is trained on the v3 email corpus, which adds real phishing from the full Nazario archive, phishing_pot, and PhishFuzzer human-written emails (11,682 phishing emails in total; collector addresses removed) with Legitimate/Spam capped at 24,500 in training and a class-weighted loss. On the 4,475 v3 test emails no model trained on, phishing recall is 96.36% (v2: 51.91%) at the same phishing precision. It labels more Spam-class emails Phishing, but a sample check found 79 of 100 sampled cases to be phishing mislabelled as spam. Not served by default; select with `EMAIL_MODEL_PATH=models/email-roberta-v3`. Non-commercial use only (CC BY-NC sources). See the paper, Section 9.
+
+> **Update (v3 URL model, served by default since 2026-12-21):** `models/url-roberta-v3` is trained on the rebuilt v3 URL corpus (1,140,270 URLs; Common Crawl pages, links from legitimate email and 2026 phishing feeds added; classes matched on URL shape and length; split by registrable domain). On v3 test URLs from hosts neither model trained on (N = 160,465, threshold 0.85): FPR 22.71% (v2) -> 2.36% (v3), malicious recall 84.53% -> 82.18%. Links in real legitimate email flagged: 28.83% -> 18.01%. See the paper, Section 10.
 
 The models were evaluated on their respective held-out test splits after the full pipeline rerun. The performance metrics are detailed below:
 
@@ -301,6 +307,7 @@ The models were evaluated on their respective held-out test splits after the ful
 | Collector/honeypot addresses act as label cues | High | Remove collector identifiers from all emails (v3); test by inserting the address into non-phishing emails |
 | Model memorizes dataset artifacts | High | Deduplicate, evaluate across sources, inspect false positives and false negatives |
 | GPU memory limitations | Medium | Use batch size 8, gradient accumulation, max length caps, and Docker CPU fallback |
+| Benign URL corpus dominated by bare popular domains (URL-shape shortcut) | High | v3 URL: add crawled pages and links from legitimate email, match classes on URL shape and length; test on links from real email |
 | URL strings may lack semantic context | Medium | Preserve URL structure and optionally add engineered features later |
 | Demo app may run before models exist | Low | App shows a clear missing-model warning |
 | API vulnerable to large payloads | Medium | Enforce maximum payload limits (e.g., 5MB) via FastAPI middleware |

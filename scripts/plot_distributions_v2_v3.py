@@ -3,11 +3,14 @@
 Reads only provenance JSON (no raw data):
   data/processed_v2/provenance.json  (src/preprocess/build_v2_corpora.py)
   data/processed_v3/provenance_v3.json (src/preprocess/build_v3_email.py)
+  data/processed_v3r/provenance.json  (src/preprocess/build_v3_retrain.py)
 
 Writes:
   reports/v2_email_distribution_pie.png  mapped sources -> cleaned
   reports/v2_url_distribution_pie.png    mapped sources -> cleaned -> balanced
-  reports/v3_email_distribution_pie.png  v2 cleaned -> new real -> v3 pool; train (capped) / val / test
+  reports/v3_email_distribution_pie.png  v3 pool -> modern Legitimate added -> training mix; train / val / test
+                                         (retrained v3; the first v3 figure is kept as
+                                         reports/v3_email_distribution_pie_before_retrain.png)
   paper_workspace/distribution_counts.json  every number shown in the figures
 
 Usage:
@@ -40,6 +43,16 @@ from src.preprocess.visualize_distribution import (
 REPORTS = Path("reports")
 V2 = json.loads(Path("data/processed_v2/provenance.json").read_text())
 V3 = json.loads(Path("data/processed_v3/provenance_v3.json").read_text())
+V3R = json.loads(Path("data/processed_v3r/provenance.json").read_text())
+MODERN_COLORS = {0: "#B3E5FC", 1: "#4FC3F7", 2: "#0288D1", 3: "#01579B"}
+MODERN_NAMES = {
+    0: "Older emails",
+    1: "Apache lists",
+    2: "System templates",
+    3: "Markup newsletters",
+}
+MIX_COLORS = {0: "#B3E5FC", 3: "#0288D1", 1: "#FFB74D", 2: "#EF5350"}
+MIX_NAMES = {0: "Legitimate, older", 3: "Legitimate, modern", 1: "Spam", 2: "Phishing"}
 
 
 def _draw_pie(ax, counts, colors, names, title) -> None:  # type: ignore[no-untyped-def]
@@ -123,20 +136,44 @@ def main() -> None:
     v3_syn = series(V3["synthetic_separate"]["class_counts"])
     sp = V3["splits"]["split_class_counts"]
     v3_tr, v3_va, v3_te = (series(sp[s]) for s in ("train", "validation", "test"))
+    sp_r = V3R["split_class_counts"]
+    r_tr, r_va, r_te = (series(sp_r[s]) for s in ("train", "validation", "test"))
+    by = V3R["train_legitimate_by_origin"]
+    legit = pd.Series(
+        [by["older"], by["apache_lists"], by["system_templates"], by["markup_gmail"]],
+        index=[0, 1, 2, 3],
+    )
+    mix = pd.Series({0: by["older"], 3: r_tr[0] - by["older"], 1: r_tr[1], 2: r_tr[2]}).loc[
+        [0, 3, 1, 2]
+    ]
     fig, axes = plt.subplots(2, 3, figsize=(21, 14))
     fig.suptitle(
-        "v3 Email Dataset Distribution (real data only)", fontsize=18, fontweight="bold", y=1.01
+        "v3 Email Dataset Distribution (retrained with modern legitimate email)",
+        fontsize=18,
+        fontweight="bold",
+        y=1.01,
     )
-    _draw_pie(axes[0, 0], e_clean, EMAIL_COLORS, EMAIL_NAMES, f"v2 Cleaned ({n(e_clean)})")
-    _draw_pie(axes[0, 1], v3_new, EMAIL_COLORS, EMAIL_NAMES, f"New Real Emails ({n(v3_new)})")
-    _draw_pie(axes[0, 2], v3_pool, EMAIL_COLORS, EMAIL_NAMES, f"v3 Cleaned Pool ({n(v3_pool)})")
-    cap = V3["splits"]["train_cap_per_majority_class"]
+    _draw_pie(axes[0, 0], v3_pool, EMAIL_COLORS, EMAIL_NAMES, f"v3 Cleaned Pool ({n(v3_pool)})")
     _draw_pie(
-        axes[1, 0], v3_tr, EMAIL_COLORS, EMAIL_NAMES, f"Train, capped at {cap:,} ({n(v3_tr)})"
+        axes[0, 1],
+        legit,
+        MODERN_COLORS,
+        MODERN_NAMES,
+        f"Training Legitimate by origin ({n(legit)})",
     )
-    _draw_pie(axes[1, 1], v3_va, EMAIL_COLORS, EMAIL_NAMES, f"Validation, natural ({n(v3_va)})")
-    _draw_pie(axes[1, 2], v3_te, EMAIL_COLORS, EMAIL_NAMES, f"Test, natural ({n(v3_te)})")
+    _draw_pie(axes[0, 2], mix, MIX_COLORS, MIX_NAMES, f"Training mix ({n(mix)})")
+    cap = V3["splits"]["train_cap_per_majority_class"]
+    _draw_pie(axes[1, 0], r_tr, EMAIL_COLORS, EMAIL_NAMES, f"Train, capped at {cap:,} ({n(r_tr)})")
+    _draw_pie(axes[1, 1], r_va, EMAIL_COLORS, EMAIL_NAMES, f"Validation, natural ({n(r_va)})")
+    _draw_pie(axes[1, 2], r_te, EMAIL_COLORS, EMAIL_NAMES, f"Test, natural ({n(r_te)})")
     save(fig, "v3_email_distribution_pie.png")
+    out["v3_email_retrained"] = {
+        "train": r_tr.to_dict(),
+        "validation": r_va.to_dict(),
+        "test": r_te.to_dict(),
+        "train_legitimate_by_origin": by,
+        "modern_by_split_and_source": V3R["modern_by_split_and_source"],
+    }
     out["v3_email"] = {
         "v2_cleaned": e_clean.to_dict(),
         "new_real_added": v3_new.to_dict(),

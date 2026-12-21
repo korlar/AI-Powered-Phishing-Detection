@@ -1,0 +1,16 @@
+# v3 retrained + the author's own scrubbed emails (src/preprocess/build_v3_own.py). PRIVATE: data and model stay in private_email/.
+# Same hyperparameters and class weights as training_v3_retrained.yaml (class sizes unchanged).
+email:
+  model_name_or_path: "roberta-base"
+  output_dir: "private_email/models/email-roberta-v3-own"
+  dataset_dir: "private_email/tokenized_v3o/email"
+  num_labels: 3
+  max_length: 512
+  learning_rate: 2e-5
+  num_train_epochs: 4
+  per_device_train_batch_size: 8
+  per_device_eval_batch_size: 16
+  warmup_ratio: 0.1
+  gradient_accumulation_steps: 2
+  weight_decay: 0.01
+  class_weights: [0.7779, 0.7779, 2.331]

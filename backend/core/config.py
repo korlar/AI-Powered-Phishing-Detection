@@ -14,9 +14,11 @@ load_dotenv()
 
 # --- Model Paths ---
 EMAIL_MODEL_PATH: str = os.environ.get("EMAIL_MODEL_PATH", "models/email-roberta-v2")
-URL_MODEL_PATH: str = os.environ.get("URL_MODEL_PATH", "models/url-roberta-v2")
+# v3 URL model (rebuilt, shape- and length-matched URL corpus; paper Section 10). Set
+# URL_MODEL_PATH=models/url-roberta-v2 to serve the previous model.
+URL_MODEL_PATH: str = os.environ.get("URL_MODEL_PATH", "models/url-roberta-v3")
 # String fed to the URL model. "canonical": canonical_model_input() (no scheme, www. or trailing
-# slash), identical to the v2 training data. "raw": the normalize_url() output (scheme added),
+# slash), identical to the v2 and v3 training data. "raw": the normalize_url() output (scheme added),
 # as the v1 models were served. Must match the model in URL_MODEL_PATH (v1 models -> "raw").
 URL_MODEL_INPUT: str = os.environ.get("URL_MODEL_INPUT", "canonical")
 if URL_MODEL_INPUT not in {"raw", "canonical"}:

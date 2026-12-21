@@ -29,7 +29,13 @@ def normalize_url(url: str) -> str:
         # became "https:///example.com/login" (empty host), defeating the allowlist check.
         candidate = f"https://{candidate}"
 
-    split = urlsplit(candidate)
+    try:
+        split = urlsplit(candidate)
+    except ValueError:
+        # Malformed host (stray "[" / "]", or characters urlsplit rejects). Percent-encode it so the
+        # URL is still scored; nothing is cut off, so it cannot turn into an allowlisted domain.
+        scheme, rest = candidate.split("://", 1)
+        split = urlsplit(f"{scheme}://{quote(rest, safe='/:?#&=%@+,;.~()')}")
     scheme = split.scheme.lower() or "https"
     netloc = split.netloc.lower()
     path = quote(unquote(split.path), safe="/:%")

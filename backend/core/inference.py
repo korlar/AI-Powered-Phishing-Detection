@@ -8,6 +8,24 @@ from backend.core.config import EMAIL_THRESHOLD, MAX_BATCH_SIZE, URL_THRESHOLD
 logger = logging.getLogger("phishing_backend")
 
 
+EMAIL_MESSAGES = ("Content appears safe", "Spam detected", "Phishing detected")
+
+
+def email_result(legitimate: float, spam: float, phishing: float) -> tuple[bool, str, float]:
+    """Label, message and confidence of a 3-class email prediction.
+
+    The label is the most probable class (argmax), the same rule the aggregator uses, and the
+    confidence is that class's own probability. EMAIL_THRESHOLD only marks a winning class whose
+    probability is below it as "low confidence" in the message; it never changes the label.
+    """
+    probs = (legitimate, spam, phishing)
+    winner = max(range(3), key=lambda i: probs[i])
+    message = EMAIL_MESSAGES[winner]
+    if probs[winner] < EMAIL_THRESHOLD:
+        message += " (low confidence)"
+    return winner == 2, message, probs[winner]
+
+
 class PhishingDetector:
     def __init__(self, model_path: str):
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -47,18 +65,9 @@ class PhishingDetector:
                 phishing_confidence = probabilities[0][2].item()
                 spam_confidence = probabilities[0][1].item()
                 legitimate_confidence = probabilities[0][0].item()
-                if phishing_confidence >= EMAIL_THRESHOLD:
-                    is_phishing, message = True, "Phishing detected"
-                    pred_confidence = phishing_confidence
-                elif spam_confidence >= EMAIL_THRESHOLD:
-                    is_phishing, message = False, "Spam detected"
-                    pred_confidence = spam_confidence
-                else:
-                    is_phishing, message = False, "Content appears safe"
-                    # Use certainty-of-safety score: how far the content is from any threat.
-                    # Raw class-0 probability can be near 0 on borderline inputs, which
-                    # looks misleading in the UI (e.g. "Safe — 1%").
-                    pred_confidence = 1.0 - max(phishing_confidence, spam_confidence)
+                is_phishing, message, pred_confidence = email_result(
+                    legitimate_confidence, spam_confidence, phishing_confidence
+                )
                 class_scores = {
                     "phishing": round(phishing_confidence, 4),
                     "spam": round(spam_confidence, 4),
@@ -110,16 +119,9 @@ class PhishingDetector:
                     phishing_confidence = prob[2].item()
                     spam_confidence = prob[1].item()
                     legitimate_confidence = prob[0].item()
-                    if phishing_confidence >= EMAIL_THRESHOLD:
-                        is_phishing, message = True, "Phishing detected"
-                        pred_confidence = phishing_confidence
-                    elif spam_confidence >= EMAIL_THRESHOLD:
-                        is_phishing, message = False, "Spam detected"
-                        pred_confidence = spam_confidence
-                    else:
-                        is_phishing, message = False, "Content appears safe"
-                        # Same certainty-of-safety score as in predict().
-                        pred_confidence = 1.0 - max(phishing_confidence, spam_confidence)
+                    is_phishing, message, pred_confidence = email_result(
+                        legitimate_confidence, spam_confidence, phishing_confidence
+                    )
                     class_scores = {
                         "phishing": round(phishing_confidence, 4),
                         "spam": round(spam_confidence, 4),
