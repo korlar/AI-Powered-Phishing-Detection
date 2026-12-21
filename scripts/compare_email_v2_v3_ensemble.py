@@ -1,15 +1,6 @@
-"""Compare v2, v3 and the mean of their probabilities as the app's email model.
+"""Compare v2, v3 and their averaged probabilities on emails that neither model was trained on.
 
-Thresholds are tuned on v3-validation emails that are in neither the v2 nor the v3 training
-split (near-duplicate key), then applied once to the v3-test emails that meet the same condition.
-
-Tuning rules, fixed before looking at results (phishing threshold only):
-  budget  (primary)   highest phishing recall with <= 0.5% of non-phishing flagged as phishing
-  f1      (secondary) highest phishing F1
-Below the phishing threshold a tuned system picks the larger of P(legitimate), P(spam).
-"app_0.70" is the rule the backend uses now (email_threshold_pred).
-
-GPU for the validation probabilities (cached), CPU for the rest.
+Run:    python3 scripts/compare_email_v2_v3_ensemble.py
 Output: paper_workspace/email_ensemble_comparison.json
 """
 

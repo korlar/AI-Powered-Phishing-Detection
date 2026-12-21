@@ -1,30 +1,7 @@
-"""Build the v3 URL corpus: v2 corpus + legitimate URLs WITH paths + current phishing, shape-matched.
+"""Build the v3 URL dataset from the v2 data and the new URL sources.
 
-Why: the v2 URL model learned URL *shape* (82% of benign training URLs were bare homepages from
-domain-popularity lists, 0 benign IP URLs), so on links in real emails it flagged 28% of legitimate
-links (paper_workspace/url_real_email_check.json). v3 fixes the data, not the model:
-
-  Legitimate  v2 benign (minus old top-1m / Majestic lists) + Tranco top-1M domains (bare)
-              + Common Crawl page URLs (HTTP 200, HTML; CC-MAIN-2026-47), dropped if their host or
-                registrable domain is on any malicious list (real 2026 pages with paths)
-              + links found in legitimate emails of the v2 email corpus (Nazario/Nigerian-named
-                sources excluded)
-  Malicious   v2 malicious minus Kaggle 'defacement' rows (ordinary CMS pages, label noise)
-              + PhishTank verified-online, OpenPhish, Phishing.Database ACTIVE (downloaded 2026-12-20)
-  Cleaning    canonical_model_input; drop URLs in both classes; drop malicious BARE domains whose
-              registrable domain is in Tranco top-10k (a bare popular domain labelled phishing is a
-              label error; phishing PAGES on popular hosts such as docs.google.com/forms are kept);
-              cap 20 URLs per host per class; drop every URL/host used in the real-email link test
-              (Apache lists, PhishPLENS, phishing_pot) so that test stays unseen.
-  Balancing   per (shape x length) bucket, sample min(benign, malicious) from each class, so URL
-              shape and length alone carry no label signal. IP URLs: no benign source exists; the
-              malicious IP share is capped at 2% of the malicious class. Total cut to v2's size
-              (1,140,272) evenly within every label x shape x length group.
-  Split       70/15/15 by registrable-domain hash (stricter than v2's host hash: a.foo.com and
-              b.foo.com land in the same split).
-
-Output: data/processed_v3_url/{url_train,url_validation,url_test}.csv (url,label,source) and
-provenance_v3_url.json. v1/v2 files are not touched.
+Run:    python3 -m src.preprocess.build_v3_url --stage clean|balance
+Output: data/processed_v3_url/ (pool, splits, provenance_v3_url.json)
 """
 
 from __future__ import annotations
@@ -105,7 +82,7 @@ def frame(urls, label: int, source: str) -> pd.DataFrame:
     return pd.DataFrame({"url": s, "label": label, "source": source})
 
 
-# Link shorteners / QR redirectors: the URL does not show where it leads (author decision 1, 2026-12-20).
+# Link shorteners / QR redirectors: the URL does not show where it leads.
 SHORTENERS = {
     "qrco.de",
     "q-r.to",
@@ -264,7 +241,7 @@ def real_email_test_exclusions() -> tuple[set[str], set[str]]:
     return urls, {host(u) for u in urls}
 
 
-SOURCE_INFO = {  # author decision 6: era recorded per source
+SOURCE_INFO = {  # era of each source
     "commoncrawl": "Common Crawl CC-MAIN-2026-47 page URLs (2026)",
     "tranco": "Tranco top-1M list (2026-12), bare domains",
     "legit_email_links": "links in legitimate emails of the v2 email corpus (mostly 2002-2008)",
@@ -324,14 +301,14 @@ def clean() -> None:
 
 
 def balance() -> None:
-    """Phase 2 (run only after the author chooses the balancing rules)."""
+    """Balance the cleaned pool and split it."""
     prov = json.loads((OUT / "provenance_v3_url.json").read_text())
     df = pd.read_csv(OUT / "url_pool.csv", dtype={"url": str})
-    # Same row order as scripts/balance_options_v3_url.py (option B shown to the author).
+    # Same row order as scripts/balance_options_v3_url.py (option B).
     df = df.sample(frac=1, random_state=SEED).sample(frac=1, random_state=SEED)
     prov["ip_share_cap"] = IP_SHARE
     prov["balancing_decision"] = (
-        "author 2026-12-20: option B (shape x length matching), cut to v2 size, "
+        "2026-12-20: option B (shape x length matching), cut to v2 size, "
         "malicious IP capped at 2%, 70/15/15 split by registrable domain"
     )
     # Shape x length matching.

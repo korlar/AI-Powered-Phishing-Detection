@@ -1,20 +1,7 @@
-"""Evaluate the v2 (corrected-data) models and compare them with v1 on the v2 test sets.
+"""Evaluate the v2 models against v1 on the v2 test sets.
 
-Parts (run all, or one with --part):
-  baselines  TF-IDF + LogisticRegression / LinearSVC on the v2 splits (CPU; same settings as v1)
-  models     v2 and v1 RoBERTa models on the v2 test sets: thresholds, ROC/PR-AUC, ECE, Brier,
-             per-source email results, binary Legitimate-vs-unwanted view, URL length/path strata
-  fair       v1 vs v2 restricted to v2 test items v1 never trained on (email: exact text not in v1
-             train; URL: host not in v1 train), with 1,000-resample bootstrap 95% CIs (paired v2-v1)
-  override   end-to-end URL override ablation on v2 test emails with the v2 URL model, using the
-             serving-time URL path (normalize_url -> canonical_model_input)
-
-v2 test sets: data/processed_v2/{email,url}_test.csv and data/tokenized_v2/{email,url}/test.
-Results are merged into paper_workspace/v2_results.json.
-
-Usage:
-    python3 scripts/evaluate_v2.py               # everything
-    python3 scripts/evaluate_v2.py --part baselines
+Run:    python3 scripts/evaluate_v2.py [--part baselines|models|fair|override]
+Output: paper_workspace/v2_results.json
 """
 
 from __future__ import annotations

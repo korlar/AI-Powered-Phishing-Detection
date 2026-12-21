@@ -170,7 +170,7 @@ Below are the confusion matrix and classification report visualizations generate
 
 | Confusion Matrix | Classification Report |
 | :---: | :---: |
-| ![Email Confusion Matrix](reports/email_confusion_matrix.png) | ![Email Classification Report](reports/email_classification_report.png) |
+| ![Email Confusion Matrix](reports/v1_email_confusion_matrix.png) | ![Email Classification Report](reports/v1_email_classification_report.png) |
 
 **Detailed Explanation of Email Evaluation Metrics ($N = 60,974$):**
 - **Legitimate Email Detection (Class 0)**: Achieves **99.56% recall** (32,284 correct classifications out of 32,426, with only 72 misclassified as Phishing — a **0.22% strict false positive rate**, or **0.19%** at the default `0.70` threshold).
@@ -192,7 +192,7 @@ Below are the confusion matrix and classification report visualizations generate
 
 | Confusion Matrix | Classification Report |
 | :---: | :---: |
-| ![URL Confusion Matrix](reports/url_confusion_matrix.png) | ![URL Classification Report](reports/url_classification_report.png) |
+| ![URL Confusion Matrix](reports/v1_url_confusion_matrix.png) | ![URL Classification Report](reports/v1_url_classification_report.png) |
 
 **Detailed Explanation of URL Evaluation Metrics ($N = 217,419$):**
 - **Legitimate URL Detection**: Achieves **97.91% recall** at threshold `0.50` (106,438 correct out of 108,710) and **99.07% recall** at the default `0.85` threshold (107,696 correct, reducing false positives to 1,014 or **0.93% FPR**).
@@ -280,33 +280,33 @@ To build robust, unbiased classifiers, the raw dataset sources undergo a standar
 #### 1. Email Dataset Distribution (Original vs. Cleaned)
 The 21 combined raw email datasets (**631,358** raw email rows spanning ~15.4M physical text lines) are processed to extract bodies, normalize text, and map classes. The full natural class distribution is retained without downsampling to preserve maximum training signal. After cross-corpus deduplication and label mapping, this yields a combined corpus of **406,491** unique emails across `Legitimate` (216,170; 53.18%), `Spam` (111,259; 27.37%), and `Phishing` (79,062; 19.45%) classes (split 70/15/15 into 284,543 train, 60,974 validation, and 60,974 test samples).
 
-![Email Dataset Distribution](reports/email_distribution_pie.png)
+![Email Dataset Distribution](reports/v1_email_distribution.png)
 
 #### 2. URL Dataset Distribution (Original vs. Cleaned vs. Balanced via Undersampling)
 The URL datasets are unified from different sources, deduplicated, and normalized. Legitimate URLs are randomly undersampled to match the size of the malicious class to prevent classifier bias. This produces a balanced dataset of **1,449,454 samples** (724,727 per class) from an unbalanced pool of **2,873,456** cleaned URLs (4,627,368 labelled raw rows).
 
-![URL Dataset Distribution](reports/url_distribution_pie.png)
+![URL Dataset Distribution](reports/v1_url_distribution.png)
 
 The two charts above describe the original (v1) corpora. The corrected corpora are shown below.
 
 #### 3. v2 Email and URL Distributions (corrected benchmark)
 Explicit per-source labels, four unusable email sources excluded, conflicting items dropped, URLs canonicalised, URLhaus recovered. Email: **404,895** emails (Legitimate 218,097, Spam 181,911, Phishing 4,887). URL: **1,140,272** balanced URLs (570,136 per class), split by hostname.
 
-![v2 Email Dataset Distribution](reports/v2_email_distribution_pie.png)
+![v2 Email Dataset Distribution](reports/v2_email_distribution.png)
 
-![v2 URL Dataset Distribution](reports/v2_url_distribution_pie.png)
+![v2 URL Dataset Distribution](reports/v2_url_distribution.png)
 
 #### 4. v3 Email Distribution (added real phishing; real data only)
 The v2 emails plus 8,796 newly added real emails give a pool of **412,635** emails (Legitimate 218,109, Spam 182,844, Phishing 11,682). The training split caps Legitimate and Spam at 24,500 each (57,173 emails, 14.3% phishing); validation (60,970) and test (62,185) keep the natural mix. Full balance would keep only 5.35% of the Legitimate and 6.36% of the Spam training emails, because little real phishing is public.
 
-![v3 Email Dataset Distribution](reports/v3_email_distribution_pie.png)
+![v3 Email Dataset Distribution](reports/v3_email_distribution_retrained.png)
 
 #### 5. v3 URL Distribution (path-matched legitimate URLs)
 Loaded 6,620,927 rows (cleaned v2 rows plus the new sources) -> cleaned pool of **2,954,222** URLs -> **1,140,270** URLs matched on shape and length, split by registrable domain (797,815 / 168,327 / 174,128). Bare domains: 37.8% of legitimate and 37.0% of malicious URLs (v2: 81.9% and 41.9%).
 
-![v3 URL Dataset Distribution](reports/v3_url_distribution_pie.png)
+![v3 URL Dataset Distribution](reports/v3_url_distribution.png)
 
-![URL shape per class, v2 vs v3](reports/url_shape_v2_vs_v3.png)
+![URL shape per class, v2 vs v3](reports/v3_url_shape_v2_vs_v3.png)
 
 ---
 

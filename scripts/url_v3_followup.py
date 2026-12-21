@@ -1,12 +1,6 @@
-"""Two follow-up checks on the v3 URL model (CPU only, uses cached probabilities; no model is run).
+"""Two checks on the v3 URL results: Kaggle defacement rows and missed phishing-email links.
 
-1. Defacement check: v2 test split with / without the Kaggle 'defacement' rows (removed from v3 data as
-   label noise). Shows how much of v3's drop on the v2 test comes from those rows.
-2. Missed phishing-email links: links from real phishing emails (url_real_email_links{,_v3}.csv) that v2 flags
-   at 0.85 and v3 does not ("lost"), and the reverse ("gained"). Broken down by source, shape, link shortener,
-   popular domain (registrable domain in Tranco top-10k / top-1M), domain seen in v3 train (legit / malicious),
-   v3 score band, top domains and TLDs.
-
+Run:    python3 scripts/url_v3_followup.py
 Output: paper_workspace/url_v3_followup.json
 """
 

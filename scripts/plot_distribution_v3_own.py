@@ -1,15 +1,7 @@
-"""DRAFT distribution figure for v3 retrained + the author's own emails (step 6), in the v1 pie style.
+"""Class distribution of the private own-email training data (counts only, no email text).
 
-Reads counts only (no email data):
-  data/processed_v3r/provenance.json      retrained-v3 training mix (src/preprocess/build_v3_retrain.py)
-  paper_workspace/own_email_counts.json   author's counts from import_own_emails.py and build_v3_own.py
-
-Writes:
-  reports/v3_email_distribution_pie_own.png  (draft; the accepted v3 figure is left unchanged)
-  paper_workspace/distribution_counts.json   key "v3_email_own": every number shown
-
-Usage:
-    python3 scripts/plot_distribution_v3_own.py
+Run:    python3 scripts/plot_distribution_v3_own.py
+Output: paper_workspace/private_figures/v3_email_distribution_own.png
 """
 
 from __future__ import annotations
@@ -25,7 +17,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts.plot_distributions_v2_v3 import _draw_pie, n, save, series  # noqa: E402
+from scripts.plot_distributions_v2_v3 import _draw_pie, n, series  # noqa: E402
 from src.preprocess.visualize_distribution import EMAIL_COLORS, EMAIL_NAMES  # noqa: E402
 
 V3R = json.loads(Path("data/processed_v3r/provenance.json").read_text())
@@ -64,7 +56,7 @@ def main() -> None:
 
     fig, axes = plt.subplots(2, 3, figsize=(21, 14))
     fig.suptitle(
-        "v3 Email Dataset Distribution, retrained with modern + the author's own legitimate email (DRAFT)",
+        "v3 Email Dataset Distribution (retrained + own email, private)",
         fontsize=18,
         fontweight="bold",
         y=1.01,
@@ -75,7 +67,13 @@ def main() -> None:
     _draw_pie(axes[1, 0], tr, EMAIL_COLORS, EMAIL_NAMES, f"Train, capped at 24,500 ({n(tr)})")
     _draw_pie(axes[1, 1], va, EMAIL_COLORS, EMAIL_NAMES, f"Validation, natural ({n(va)})")
     _draw_pie(axes[1, 2], te, EMAIL_COLORS, EMAIL_NAMES, f"Test, natural, unchanged ({n(te)})")
-    save(fig, "v3_email_distribution_pie_own.png")
+    out_dir = Path("paper_workspace/private_figures")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    fig.tight_layout()
+    fig.savefig(
+        out_dir / "v3_email_distribution_own.png", dpi=200, bbox_inches="tight", facecolor="white"
+    )
+    plt.close(fig)
 
     p = Path("paper_workspace/distribution_counts.json")
     out = json.loads(p.read_text())

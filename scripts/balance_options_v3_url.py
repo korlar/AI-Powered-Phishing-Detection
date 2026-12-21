@@ -1,15 +1,6 @@
-"""Phase 2 (v3 URL): what each balancing option would keep. Read-only: writes no splits.
+"""Compare the balancing options for the v3 URL pool (50/50, shape x length match, source cap).
 
-Options (all from data/processed_v3_url/url_pool.csv, seed 42):
-  A  plain 50/50: downsample the larger class at random (shape/length left as they are)
-  B  shape x length matching: in every (shape, length) bucket keep min(legit, malicious) of each class;
-     malicious IP URLs capped at 2% of the malicious class (only 95 legitimate IP URLs exist)
-  C  B + source cap: no single source above 35% of its class (sources over the cap are downsampled
-     inside every bucket, then buckets are re-matched)
-Each option is shown at full size and cut to v2's size (1,140,272), the cut sampled evenly inside every
-label x shape x length group. Reports per-class sources, shape and length mix, share of 2026 rows,
-distinct hosts, and the train size after a 70/15/15 split (training time scales with it; v2: 799,541 train
-rows took 7 h 27 min).
+Run:    python3 scripts/balance_options_v3_url.py
 Output: paper_workspace/url_v3_balance_options.json
 """
 

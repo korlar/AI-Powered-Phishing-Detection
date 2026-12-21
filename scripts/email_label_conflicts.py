@@ -1,18 +1,7 @@
-"""Quantify cross-source label conflicts in the merged email corpus.
+"""Count emails that different v1 sources label differently, and which label survived cleaning.
 
-clean_and_map.py maps each raw file's labels independently (including the filename
-rule that remaps class 1 to Phishing for files whose name contains "phishing",
-"nazario", "fraud" or "nigerian") and then keeps the first copy of any duplicated
-text. When two sources contain the same email with different labels, the surviving
-label depends only on file order. This script reports how often that happens, which
-source pairs disagree, and what the surviving labels in email_cleaned.csv are.
-
-It also aggregates the Email-RoBERTa test errors per source group from
-paper_workspace/supplementary_eval.json (run scripts/supplementary_eval.py first).
-
-Usage:
-    python3 scripts/email_label_conflicts.py
-Writes paper_workspace/email_label_conflicts.json.
+Run:    python3 scripts/email_label_conflicts.py  (after scripts/supplementary_eval.py)
+Output: paper_workspace/email_label_conflicts.json
 """
 
 from __future__ import annotations

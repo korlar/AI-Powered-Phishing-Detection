@@ -1,13 +1,7 @@
-"""Download the extra sources for the v3 URL corpus (resumable; each source in its own folder).
+"""Download the new v3 URL sources (Tranco, Common Crawl and three phishing feeds).
 
-Output: data/url_v3_sources/<source>/  (NOT under data/raw: older scripts glob data/raw for *.csv)
-  tranco/        top-1m.csv (+ list id)              legitimate domains (Le Pochat et al., NDSS 2019)
-  commoncrawl/   cc_sample.tsv (url, status, mime)   real page URLs WITH paths, random index blocks
-  phishtank/     verified_online.csv                  current verified phishing
-  openphish/     feed.txt                             current phishing (community feed)
-  phishing_database/ phishing-links-ACTIVE.txt        Phishing.Database active phishing links (MIT)
-Each folder gets SNAPSHOT.json (date, url, sha256, size, rows).
-URLhaus anonymous downloads return HTTP 410 since 2025 (API key needed): v2's urlhaus_recent.csv is reused.
+Run:    python3 scripts/fetch_url_v3_sources.py  (resumable)
+Output: data/url_v3_sources/<source>/, each with a SNAPSHOT.json
 """
 
 from __future__ import annotations

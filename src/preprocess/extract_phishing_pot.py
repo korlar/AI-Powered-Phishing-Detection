@@ -1,13 +1,7 @@
-"""Extract the unique English emails of phishing_pot (the messages that were labelled for v3).
+"""Extract the unique English phishing_pot emails that the published labels refer to.
 
-Reads the .eml files of https://github.com/rf-peixoto/phishing_pot (commit 78be141) from
-data/raw/v3_phishing/phishing_pot/email/ and writes data/processed_v3/phishing_pot_english.json
-(id, file, subject, body). That file contains email text and is not redistributed. The labels are
-in data/processed_v3/phishing_pot_labels.json ({file name: "P" | "S" | "U"}), so cloning the
-upstream repository and running this script rebuilds the labelled set.
-
-Usage:
-    python3 -m src.preprocess.extract_phishing_pot
+Run:    python3 -m src.preprocess.extract_phishing_pot
+Output: data/processed_v3/phishing_pot_english.json
 """
 
 from __future__ import annotations

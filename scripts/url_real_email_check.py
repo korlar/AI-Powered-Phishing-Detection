@@ -1,17 +1,7 @@
-"""How the v2 URL model scores links found in REAL emails (not URL-list datasets).
+"""Score links from real emails with the URL model, using the same steps as the app.
 
-Links come from the original .eml/.mbox files (visible URLs + HTML href targets) and go through
-the same path as the app: extract -> normalize_url -> canonical_model_input; allowlisted domains
-are skipped, as the app does.
-
-Legitimate links : Apache mailing lists (2019-2025), PhishPLENS ham (university + private mail).
-Phishing emails  : PhishPLENS phishing, phishing_pot emails labelled P (2023-2026).
-
-A phishing email may also carry harmless links (logos, real brand pages), so phishing is scored
-per EMAIL (caught if any link >= threshold); legitimate links are scored per link AND per email.
-
-Output: paper_workspace/url_real_email_check.json (v2) / url_real_email_check_v3.json (--model v3).
-Runs on CPU by default so it does not compete with a GPU training job (--device cuda to change).
+Run:    python3 scripts/url_real_email_check.py [--model v2|v3] [--device cpu|cuda]
+Output: paper_workspace/url_real_email_check.json (url_real_email_check_v3.json for v3)
 """
 
 from __future__ import annotations

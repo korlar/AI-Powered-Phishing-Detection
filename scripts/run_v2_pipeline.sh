@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-# Resumable v2 pipeline: corrected corpora -> tokenization -> URL training -> email training.
-# Safe to re-run after any interruption: finished stages are skipped and an interrupted
-# training run resumes from its latest checkpoint.
+# v2 pipeline: build data, tokenize, train URL then email model. Re-run to resume.
 #   nohup bash scripts/run_v2_pipeline.sh >> logs/v2_pipeline.log 2>&1 &
 set -euo pipefail
 cd "$(dirname "$0")/.."

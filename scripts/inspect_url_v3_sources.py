@@ -1,9 +1,7 @@
-"""Phase 1 (v3 URL): counts and random samples of every NEW URL source, before any cleaning decision.
+"""Count and sample each new v3 URL source before cleaning; changes no data.
 
-Per source: raw rows, rows that parse to a usable URL, exact duplicates (after canonical_model_input),
-URL-shape mix, distinct hosts, overlap with the v2 URL corpus (same URL with the same / the opposite
-label), and overlap with the other new sources. Read-only: changes no data.
-Output: paper_workspace/url_v3_source_inspection.json and printed samples (seed 42).
+Run:    python3 scripts/inspect_url_v3_sources.py
+Output: paper_workspace/url_v3_source_inspection.json
 """
 
 from __future__ import annotations

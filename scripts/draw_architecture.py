@@ -1,17 +1,7 @@
-"""Draw the two architecture figures (offline pipeline, runtime architecture).
+"""Draw the offline pipeline and runtime architecture figures; all counts are read from JSON.
 
-Dataset counts are read from JSON, never typed here:
-  paper_workspace/v1_corpus_counts.json   (written by --count-v1 from the v1 raw and processed CSVs)
-  data/processed_v2/provenance.json       (src/preprocess/build_v2_corpora.py)
-  data/processed_v3/provenance_v3.json    (src/preprocess/build_v3_email.py, split_v3_email.py)
-  data/processed_v3_url/provenance_v3_url.json (src/preprocess/build_v3_url.py)
-Training settings are read from configs/training*.yaml.
-
-Writes docs/Architectural_Framework/Part1_Offline_Pipeline.png and Part2_Runtime_Architecture.png.
-
-Usage:
-    python3 scripts/draw_architecture.py --count-v1   # once, or when the v1 data changes (slow)
-    python3 scripts/draw_architecture.py
+Run:    python3 scripts/draw_architecture.py  (add --count-v1 once to recount the v1 data)
+Output: docs/Architectural_Framework/Part1_Offline_Pipeline.png, Part2_Runtime_Architecture.png
 """
 
 from __future__ import annotations

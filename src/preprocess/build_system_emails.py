@@ -1,13 +1,7 @@
-"""Legitimate system emails from open-source software, with the blanks filled in.
+"""Fill in real system-email templates from open-source software with made-up details.
 
-The wording is what the software really sends (school notices, orders, invoices, sign-in and
-password messages); names, dates, amounts, codes and links are invented. These are therefore
-"real system email templates with filled-in details", NOT emails that people received.
-
-Input : data/modern_email_sources/templates/<system>/ (shallow clones; see SYSTEMS)
-Output: data/modern_email_sources/system_emails.csv  (system, template, variant, text)
-
-Usage: python3 -m src.preprocess.build_system_emails [--variants 12]
+Run:    python3 -m src.preprocess.build_system_emails [--variants 12]
+Output: data/modern_email_sources/system_emails.csv
 """
 
 from __future__ import annotations

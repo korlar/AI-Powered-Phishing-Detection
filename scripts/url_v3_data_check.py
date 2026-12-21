@@ -1,13 +1,6 @@
-"""Is the balanced v3 URL data better than v2? Data-level checks on CPU, BEFORE any RoBERTa training.
+"""Check the v3 URL data before training: shape/length shortcut test and a character baseline.
 
-1. Shortcut test: logistic regression on URL shape + length features only (what v2's model leaned on).
-   ROC-AUC on each dataset's own test split. 0.5 = shape/length carry no label signal; higher = shortcut left.
-2. Quick baseline preview: character 3-5-gram (hashed) + logistic regression, trained once on a 300,000-row
-   sample of v2 train and once on v3 train (same size, same settings), evaluated on:
-     - both test splits, restricted to hosts unseen by BOTH training sets
-     - links from real emails (paper_workspace/url_real_email_links.csv): legitimate links flagged,
-       phishing-email links flagged
-   This is a cheap proxy, not the paper's model; nothing is saved except the numbers.
+Run:    python3 scripts/url_v3_data_check.py
 Output: paper_workspace/url_v3_data_check.json
 """
 

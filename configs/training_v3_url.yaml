@@ -1,4 +1,4 @@
-# v3 URL: identical hyperparameters to the v2 URL model; only the data (data/processed_v3_url) and output dir differ.
+# v3 URL: same hyperparameters as the v2 URL model, trained on data/processed_v3_url.
 url:
   model_name_or_path: "roberta-base"
   output_dir: "models/url-roberta-v3"

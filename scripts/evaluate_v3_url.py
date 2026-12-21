@@ -1,12 +1,7 @@
-"""v2 vs v3 URL models on both test splits, with fair (unseen-by-both) subsets and bootstrap CIs.
+"""Compare the v2 and v3 URL models on both test sets, including hosts neither model saw.
 
-  v3 test        : registrable domains unseen by v3 train; headline subset = hosts also unseen by v2 train
-  v2 test        : subset whose hosts AND registrable domains are unseen by v3 train (v2 test is host-disjoint
-                   from v2 train already)
-Metrics at 0.50 and 0.85: accuracy, macro F1, malicious recall, FPR, ROC-AUC; per URL shape and per source.
-Bootstrap (1,000 resamples) 95% CIs for v3 - v2 differences in recall, FPR and macro F1 on the fair subsets.
-Probabilities cached in data/processed_v3_url/eval_probs/. Output: paper_workspace/v3_url_results.json.
-Real-email links: run scripts/url_real_email_check.py --model v3 (separate JSON).
+Run:    python3 scripts/evaluate_v3_url.py [--device cuda]
+Output: paper_workspace/v3_url_results.json (cached in data/processed_v3_url/eval_probs/)
 """
 
 from __future__ import annotations

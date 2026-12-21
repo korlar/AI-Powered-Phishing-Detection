@@ -1,14 +1,7 @@
-"""Email-RoBERTa performance on contested vs. uncontested labels, plus a binary
-Legitimate-vs-unwanted view that is unaffected by the Spam/Phishing label conflict.
+"""v1 email results on contested labels (Spam in one source, Phishing in another) vs the rest.
 
-"Contested" test emails are those whose exact text is labelled Spam by one raw source
-and Phishing by another (see scripts/email_label_conflicts.py). Phishing recall on
-uncontested Phishing emails is the closest available estimate of detection of genuine
-phishing in this corpus.
-
-Usage:
-    python3 scripts/email_contested_eval.py
-Writes paper_workspace/email_contested_eval.json.
+Run:    python3 scripts/email_contested_eval.py
+Output: paper_workspace/email_contested_eval.json
 """
 
 from __future__ import annotations

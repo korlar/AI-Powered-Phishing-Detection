@@ -1,5 +1,5 @@
-# v3 retrained + the author's own scrubbed emails (src/preprocess/build_v3_own.py). PRIVATE: data and model stay in private_email/.
-# Same hyperparameters and class weights as training_v3_retrained.yaml (class sizes unchanged).
+# v3-R plus own scrubbed emails (private: data and model stay in private_email/).
+# Same hyperparameters and class weights as training_v3_retrained.yaml.
 email:
   model_name_or_path: "roberta-base"
   output_dir: "private_email/models/email-roberta-v3-own"

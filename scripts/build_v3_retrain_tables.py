@@ -1,14 +1,7 @@
-"""Tables and key numbers for the retrained v3 email model and the private v3 + own-email model.
+"""Tables and key numbers for the retrained v3 email model and the private own-email model.
 
-Inputs : paper_workspace/v3_own_results.json   (scripts/evaluate_v3_own.py; scores only)
-         paper_workspace/own_email_counts.json (counts printed by the author's private runs)
-         data/processed_v3r/provenance.json, data/processed_v3/provenance_v3.json
-         data/processed_v3r/eval_probs/*.npy   (public sets only; for v3-R minus v3 intervals)
-         models/email-roberta-v3-retrained/{train_metrics.json, checkpoint-*/trainer_state.json}
-Output : paper_workspace/v3_retrain_tables.md       (full paper Tables 36-39, short paper Table 14)
-         paper_workspace/v3_retrain_key_numbers.json (every number quoted in the new prose)
-
-Usage: python3 scripts/build_v3_retrain_tables.py
+Run:    python3 scripts/build_v3_retrain_tables.py
+Output: paper_workspace/v3_retrain_tables.md, v3_retrain_key_numbers.json
 """
 
 from __future__ import annotations

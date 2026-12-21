@@ -1,26 +1,7 @@
-"""Step 9: compare v2, first v3, retrained v3 and v3 + the author's own emails (v3_own) on the same tests.
+"""Compare v2, v3, v3-R and the private own-email model on the same tests; prints scores only.
 
-Test sets (none used in training of any of the four models, except where noted):
-  v3_test        62,185 emails, identical rows for all v3 models (v2 saw much of it in training: leak)
-  modern_test    2,604 held-out modern legitimate emails (systems, senders, lists not in training)
-  phishplens_en  PhishPLENS English emails (real, 2022-2026)
-  written        40 legitimate + 20 phishing emails written before any model was run
-  phishfuzzer    1,000 per class of the AI-rephrased PhishFuzzer emails (seed 42)
-  own_test       319 of the author's own emails from 69 senders that are in no training or validation set
-The label is the highest-scoring class (argmax), as in the app.
-
-Two parts:
-  --public   (Claude may run this: public data only) scores v2 / v3 / v3_retrained on the public sets
-             and caches probabilities in data/processed_v3r/eval_probs/.
-  (default)  (THE AUTHOR runs this: reads private_email/) scores v3_own on the public sets and all four
-             models on own_test, then writes paper_workspace/v3_own_results.json.
-
-PRIVACY: own_test text is read in memory only. Nothing is written or printed except counts and scores:
-no text, no subjects, no sender domains. Probabilities for own_test are not saved. Errors print their type only.
-
-Usage:
-    python3 scripts/evaluate_v3_own.py --public      # once (Claude)
-    python3 scripts/evaluate_v3_own.py               # author, after training
+Run:    python3 scripts/evaluate_v3_own.py [--public]  (--public: public test sets only)
+Output: paper_workspace/v3_own_results.json
 """
 
 from __future__ import annotations
@@ -130,7 +111,7 @@ def part_author() -> None:
             **{k: str(v.relative_to(ROOT)) for k, v in PUBLIC.items()},
             "v3_own": "private (not released)",
         },  # fmt: skip
-        "note": "argmax labels; v2 trained on much of v3_test (leak); own_test = author's held-out senders",
+        "note": "argmax labels; v2 trained on much of v3_test (leak); own_test = held-out own-email senders",
     }
     probs: dict = {}
     texts_by_set = public_sets()
@@ -210,6 +191,4 @@ if __name__ == "__main__":
         except SystemExit:
             raise
         except Exception as e:  # never show a traceback: it could quote email text
-            sys.exit(
-                f"Stopped with {type(e).__name__} (details hidden for privacy). Tell Claude the error type."
-            )
+            sys.exit(f"Stopped with {type(e).__name__} (details hidden for privacy).")

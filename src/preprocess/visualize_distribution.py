@@ -1,11 +1,7 @@
-"""Visualize original vs. cleaned/balanced dataset distributions with pie charts.
+"""Pie charts of the v1 email and URL data before and after cleaning.
 
-Generates pie charts saved to reports/:
-  1. Email – Original distribution  (Legitimate / Spam / Phishing)
-  2. Email – After cleaning          (Legitimate / Spam / Phishing)
-  3. URL   – Original distribution  (Legitimate / Malicious)
-  4. URL   – After cleaning          (Legitimate / Malicious)
-  5. URL   – After undersampling     (Legitimate / Malicious)
+Run:    python3 -m src.preprocess.visualize_distribution
+Output: reports/v1_email_distribution.png, reports/v1_url_distribution.png
 """
 
 from __future__ import annotations
@@ -228,7 +224,7 @@ def main() -> None:
     print(f"  Cleaned email counts:\n{clean_email_counts}\n")
 
     fig_email, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, 7))
-    fig_email.suptitle("Email Dataset Distribution", fontsize=18, fontweight="bold", y=1.02)
+    fig_email.suptitle("v1 Email Dataset Distribution", fontsize=18, fontweight="bold", y=1.02)
 
     _draw_pie(
         ax1, orig_email, EMAIL_COLORS, EMAIL_NAMES, "Original (Before Cleaning & Deduplication)"
@@ -236,7 +232,7 @@ def main() -> None:
     _draw_pie(ax2, clean_email_counts, EMAIL_COLORS, EMAIL_NAMES, "Cleaned (After Dedup & Mapping)")
 
     fig_email.tight_layout()
-    email_path = out_dir / "email_distribution_pie.png"
+    email_path = out_dir / "v1_email_distribution.png"
     fig_email.savefig(email_path, dpi=200, bbox_inches="tight", facecolor="white")
     plt.close(fig_email)
     print(f"✅ Saved → {email_path}")
@@ -255,14 +251,14 @@ def main() -> None:
     print(f"  Balanced URL counts:\n{bal_url_counts}\n")
 
     fig_url, (ax3, ax4, ax5) = plt.subplots(1, 3, figsize=(21, 7))
-    fig_url.suptitle("URL Dataset Distribution", fontsize=18, fontweight="bold", y=1.02)
+    fig_url.suptitle("v1 URL Dataset Distribution", fontsize=18, fontweight="bold", y=1.02)
 
     _draw_pie(ax3, orig_url, URL_COLORS, URL_NAMES, "Original (All Raw Sources)")
     _draw_pie(ax4, clean_url_counts, URL_COLORS, URL_NAMES, "Cleaned (After Dedup & Mapping)")
     _draw_pie(ax5, bal_url_counts, URL_COLORS, URL_NAMES, "Balanced (After Undersampling)")
 
     fig_url.tight_layout()
-    url_path = out_dir / "url_distribution_pie.png"
+    url_path = out_dir / "v1_url_distribution.png"
     fig_url.savefig(url_path, dpi=200, bbox_inches="tight", facecolor="white")
     plt.close(fig_url)
     print(f"✅ Saved → {url_path}")

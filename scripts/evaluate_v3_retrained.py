@@ -1,13 +1,6 @@
-"""Compare the first v3 email model with the retrained one (modern legitimate email added).
+"""Compare the first v3 email model with the retrained one (v3-R) on the same test sets.
 
-Test sets (none used in training):
-  v3_test        data/tokenized_v3r/email/test, identical rows to the first v3 test split
-  modern_test    held-out systems, senders and mailing lists (all Legitimate; build_v3_retrain.py)
-  phishplens_en  PhishPLENS English emails (real, 2022-2026; Zenodo 23579138)
-  written        40 legitimate + 20 phishing emails written before any model was run
-                 (paper_workspace/app_email_check/emails.py)
-  phishfuzzer    1,000 per class of the AI-rephrased PhishFuzzer emails (seed 42, as the app test)
-The app's label is the highest-scoring class (argmax), so that is what is reported.
+Run:    python3 scripts/evaluate_v3_retrained.py [--add-v2]
 Output: paper_workspace/v3_retrained_results.json
 """
 

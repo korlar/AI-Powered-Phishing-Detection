@@ -1,12 +1,7 @@
-"""Measure hostname-level overlap between the URL training and test splits.
+"""Count test URLs whose host also appears in the v1 URL training set.
 
-Exact-string deduplication removes identical URLs across splits but not different URLs
-on the same host. This reports, per class, how many test URLs share a hostname
-(leading "www." ignored) with at least one training URL.
-
-Usage:
-    python3 scripts/url_host_overlap.py
-Writes paper_workspace/url_host_overlap.json.
+Run:    python3 scripts/url_host_overlap.py
+Output: paper_workspace/url_host_overlap.json
 """
 
 from __future__ import annotations

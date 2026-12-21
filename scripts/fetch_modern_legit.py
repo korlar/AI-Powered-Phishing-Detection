@@ -1,7 +1,7 @@
-"""Download real 2019-2026 legitimate email from public archives into data/modern_email_sources/.
+"""Download recent legitimate email from public mailing-list archives; keep it local.
 
-Apache and Python mailing lists (official mbox export), plus the Fauci FOIA emails (MIT licence).
-The raw messages name real people: keep them local, never republish.
+Run:    python3 scripts/fetch_modern_legit.py  (resumable)
+Output: data/modern_email_sources/
 """
 
 import time

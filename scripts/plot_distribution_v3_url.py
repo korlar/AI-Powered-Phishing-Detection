@@ -1,19 +1,7 @@
-"""Phase 3 (v3 URL): distribution figures and the v2-vs-v3 table, in the v1/v2 pie style.
+"""Distribution figures for the v3 URL data and the v2-vs-v3 comparison table.
 
-Reads:
-  data/processed_v3_url/provenance_v3_url.json   (src/preprocess/build_v3_url.py: loaded / pool / balanced counts)
-  data/processed_v2/provenance.json               (v2 URL counts)
-  data/processed_v{2,3_url}/url_{train,validation,test}.csv  (only to count URL shapes per class)
-
-Writes:
-  reports/v3_url_distribution_pie.png   loaded sources -> cleaned pool -> balanced (as reports/v2_url_distribution_pie.png)
-  reports/v3_url_sources_pie.png        balanced v3: legitimate by source, malicious by source
-  reports/url_shape_v2_vs_v3.png        URL shape per class: v2 balanced vs v3 balanced
-  paper_workspace/url_v2_vs_v3_table.md v2-vs-v3 comparison table (generated, not typed)
-  paper_workspace/distribution_counts.json  key "v3_url": every number shown (other keys kept)
-
-Usage:
-    python3 scripts/plot_distribution_v3_url.py
+Run:    python3 scripts/plot_distribution_v3_url.py
+Output: reports/v3_url_*.png, paper_workspace/url_v2_vs_v3_table.md, distribution_counts.json
 """
 
 from __future__ import annotations
@@ -143,14 +131,12 @@ def main() -> None:
     _draw_pie(a, loaded, URL_COLORS, URL_NAMES, f"Loaded Sources, v2 Cleaned + New ({n(loaded)})")
     _draw_pie(b, pool, URL_COLORS, URL_NAMES, f"Cleaned Pool ({n(pool)})")
     _draw_pie(c, bal, URL_COLORS, URL_NAMES, f"Balanced, Shape x Length Matched ({n(bal)})")
-    save(fig, "v3_url_distribution_pie.png")
+    save(fig, "v3_url_distribution.png")
 
     ls, lc, ln, lnote = by_source(P3["balanced_per_source"], 0)
     ms, mc, mn, mnote = by_source(P3["balanced_per_source"], 1)
     fig, (a, b) = plt.subplots(1, 2, figsize=(22, 8))
-    fig.suptitle(
-        "v3 URL Dataset: Sources of the Balanced Set", fontsize=18, fontweight="bold", y=1.02
-    )
+    fig.suptitle("v3 URL Dataset Sources (balanced set)", fontsize=18, fontweight="bold", y=1.02)
     for ax, ser, col, nam, note, ttl in (
         (a, ls, lc, ln, lnote, "Legitimate"),
         (b, ms, mc, mn, mnote, "Malicious"),
@@ -187,12 +173,15 @@ def main() -> None:
         ax.set_title(f"{ttl} by Source ({n(ser)})", fontsize=14, fontweight="bold")
         if note:
             ax.text(0.5, -0.06, note, transform=ax.transAxes, ha="center", fontsize=10)
-    save(fig, "v3_url_sources_pie.png")
+    save(fig, "v3_url_sources.png")
 
     v2s, v3s = shape_counts("data/processed_v2"), shape_counts("data/processed_v3_url")
     fig, axes = plt.subplots(2, 2, figsize=(16, 14))
     fig.suptitle(
-        "URL Shape per Class: v2 vs v3 (balanced sets)", fontsize=18, fontweight="bold", y=1.0
+        "v3 URL Dataset Shape per Class, v2 vs v3 (balanced sets)",
+        fontsize=18,
+        fontweight="bold",
+        y=1.0,
     )
     for row, (ver, sc) in enumerate((("v2", v2s), ("v3", v3s))):
         for col, lab in enumerate((0, 1)):
@@ -200,7 +189,7 @@ def main() -> None:
             _draw_pie(
                 axes[row, col], s, SHAPE_COLORS, SHAPE_NAMES, f"{ver} {URL_NAMES[lab]} ({n(s)})"
             )
-    save(fig, "url_shape_v2_vs_v3.png")
+    save(fig, "v3_url_shape_v2_vs_v3.png")
 
     v2_bal = {
         k: sum(int(V2["split_class_counts"][s][str(k)]) for s in V2["split_class_counts"])

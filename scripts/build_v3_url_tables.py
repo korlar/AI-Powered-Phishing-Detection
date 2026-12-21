@@ -1,17 +1,7 @@
-"""Tables and key numbers for the v3 URL corpus and model (full paper Section 10).
+"""Tables and key numbers for the v3 URL data and model, read from the evaluation JSON files.
 
-Inputs : data/processed_v3_url/provenance_v3_url.json   (src/preprocess/build_v3_url.py)
-         data/url_v3_sources/*/SNAPSHOT.json            (scripts/fetch_url_v3_sources.py)
-         paper_workspace/url_v3_data_check.json         (scripts/url_v3_data_check.py)
-         paper_workspace/v3_url_results.json            (scripts/evaluate_v3_url.py)
-         paper_workspace/url_v3_followup.json           (scripts/url_v3_followup.py)
-         paper_workspace/url_real_email_check{,_v3}.json (scripts/url_real_email_check.py)
-         data/processed_v3_url/eval_probs/*.npy         (cached probabilities, for calibration)
-         models/url-roberta-{v2,v3}/train_metrics.json, models/url-roberta-v3/checkpoint-*/trainer_state.json
-Output : paper_workspace/v3_url_tables.md        (Tables 40-46)
-         paper_workspace/v3_url_key_numbers.json (every number quoted in the Section 10 prose)
-
-Usage: python3 scripts/build_v3_url_tables.py
+Run:    python3 scripts/build_v3_url_tables.py
+Output: paper_workspace/v3_url_tables.md, v3_url_key_numbers.json
 """
 
 from __future__ import annotations

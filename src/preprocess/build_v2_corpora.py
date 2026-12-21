@@ -1,31 +1,7 @@
-"""Build the corrected (v2) email and URL corpora and their train/validation/test splits.
+"""Build the v2 email and URL datasets with corrected labels, then split them.
 
-v1 (clean_and_map.py + dataset_builder.py) is left untouched so the published v1 results stay
-reproducible. v2 fixes the data problems found in the manuscript audit:
-
-Email
-  * Explicit per-source label rules replace the filename heuristic that remapped class 1 to
-    Phishing for any file whose name contained "phishing":
-      - JinqiangDing_seven-phishing-email-datasets: its dataset_name column lists only spam
-        corpora (SpamAssassin, CEAS-08, Enron, Ling, TREC-05/06/07), so 1 -> Spam.
-      - deevyanshu_phishing_detection: labels are inverted (0 = spam, 1 = ham), so 1 -> Legitimate,
-        0 -> Spam.
-      - Nazario, Nazario_5, Nigerian_Fraud, Nigerian_5: curated phishing / fraud archives, 1 -> Phishing.
-  * Excluded sources: NatalieBob (its "Phishing Email" class is generic spam), luongnv89 (text is a
-    chatbot prompt wrapper), shivahoody007 (URLs, not emails), Teddyha (no usable label column).
-  * Texts that still receive different labels from different sources are dropped entirely.
-URL
-  * URLhaus rows are labelled malicious (v1 read its url_status column as the label and dropped them).
-  * Every URL is converted with canonical_model_input() (no scheme, no leading www., no trailing
-    slash) before deduplication; the inference service applies the same function.
-  * URLs with conflicting labels across sources are dropped.
-  * Splits are host-disjoint: every hostname is assigned to exactly one split.
-
-Outputs: data/processed_v2/{email,url}_{cleaned,train,validation,test}.csv (columns text|url, label,
-source) and data/processed_v2/provenance.json.
-
-Usage:
-    python3 -m src.preprocess.build_v2_corpora
+Run:    python3 -m src.preprocess.build_v2_corpora
+Output: data/processed_v2/ (cleaned data, splits, provenance.json)
 """
 
 from __future__ import annotations

@@ -1,21 +1,7 @@
-"""Sample check of v3 test emails labelled Spam that the v3 email model predicts as Phishing.
+"""Sample v3 test emails labelled Spam but predicted Phishing, and summarise their labels.
 
-Question: are these model errors, or phishing that the legacy spam corpora label Spam?
-
-  --sample     draw a random sample (seed 42) of the Spam -> Phishing errors of the v3 model on the
-               full v3 test split and write it for reading: data/processed_v3/spam_phish_sample.json
-               (index, source, p_phishing, text).
-  --summarise  read the per-email judgements in data/processed_v3/spam_phish_labels.json
-               ({index: "P" | "S" | "U"}) and write paper_workspace/v3_spam_phish_check.json.
-
-Labelling rules (same as for phishing_pot): P = impersonates an organisation or account, asks for
-credentials, payment or personal data, or is advance-fee / crypto-airdrop / fake-reward fraud;
-S = generic advertising or bulk mail without such a request; U = unclear (too short, garbled).
-The 2026-12-06 judgements were AI-assigned from the first 550-650 characters of each email.
-
-Usage:
-    python3 scripts/spam_phishing_check.py --sample [--n 100]
-    python3 scripts/spam_phishing_check.py --summarise
+Run:    python3 scripts/spam_phishing_check.py --sample [--n 100] | --summarise
+Output: data/processed_v3/spam_phish_sample.json, paper_workspace/v3_spam_phish_check.json
 """
 
 from __future__ import annotations
