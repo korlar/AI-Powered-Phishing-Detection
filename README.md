@@ -68,7 +68,7 @@ graph TD
     Router -->|Email| Extract[Link extraction]
     Router -->|URL| Normalise[Normalise, allowlist check, canonical form]
     Extract --> Normalise
-    Normalise -->|Not allowlisted| URLModel[URL RoBERTa v2]
+    Normalise -->|Not allowlisted| URLModel[URL RoBERTa v3]
     Normalise -->|Allowlisted: safe| Aggregator[Verdict aggregation]
 
     EmailModel -->|Decides the email label| Aggregator
@@ -89,7 +89,7 @@ graph TD
 
 Both models were trained using fine-tuned **RoBERTa-Base** checkpoint models. Here are the evaluation metrics on hold-out test sets, along with the diagnostic plots generated during model validation.
 
-### ✅ Current models (v2, served by default)
+### ✅ v2 models (email model served by default; URL model replaced by v3)
 
 The v2 models were retrained on a corrected benchmark (explicit per-source labels, conflicting items dropped, URLhaus recovered, URLs canonicalised identically in training and serving, host-disjoint URL splits). See the paper, Section 8.
 
@@ -108,7 +108,7 @@ The v2 models were retrained on a corrected benchmark (explicit per-source label
 | **Legitimate (`0`)** | 0.8712 | 0.9878 | 0.9258 | 83,370 |
 | **Malicious (`1`)** | 0.9860 | 0.8544 | 0.9155 | 83,621 |
 
-Known limitation: malicious bare domains (no path) are recovered only 72.51% of the time, because benign training URLs are mostly bare domains from popularity lists.
+Known limitation: malicious bare domains (no path) are recovered only 72.51% of the time, because benign training URLs are mostly bare domains from popularity lists. The v3 URL model below rebuilds the URL data to address this.
 
 ![v1 vs v2 email confusion matrices](reports/v2_email_v1_vs_v2.png)
 
@@ -134,6 +134,23 @@ Real phishing email is rarely published (it contains the personal data of the pe
 The v3 model catches far more of the phishing that v2 misses (95% CI for the recall gain: 41.55 to 47.54 percentage points) at the same phishing precision. The cost: it labels more spam as Phishing (full v2 test split: 636 spam emails versus 197 for v2; phishing precision 0.5196 versus 0.7691). A check of a random sample of 100 of the 409 such emails in the v3 test split (judged from their opening text) found that 79 are in fact phishing (mostly advance-fee fraud and bank login lures that the TREC spam corpora label Spam), so v3 phishing precision is probably underestimated. Use v3 when a missed phishing email is the costlier error. The app still serves v2 by default; select v3 with `EMAIL_MODEL_PATH=models/email-roberta-v3`. Two v3 sources are licensed CC BY-NC 4.0, so the v3 model is for non-commercial use.
 
 ![v3 email model on the v3 test split: confusion matrix and per-class scores](reports/v3_email_model_report.png)
+
+### ✅ v3 URL model (served by default)
+
+The v2 URL corpus pairs mostly bare legitimate domains (81.9% of the legitimate class, from popularity lists) with full malicious URLs, so the v2 URL model flags many ordinary links with a path: on links taken from real legitimate email it flags 28.83%. The v3 URL corpus adds Common Crawl page URLs (CC-MAIN-2026-47), a 2026 Tranco list, links from the legitimate emails of the v2 email corpus, and phishing feeds downloaded on 20 December 2026 (Phishing.Database, PhishTank, OpenPhish). Kaggle "defacement" rows, link shorteners labelled malicious, and URLs on hosts listed as malicious are removed; both classes are matched on URL shape (bare / path / query) and length; splits are by registrable domain. 1,140,270 URLs (564,490 legitimate / 575,780 malicious). See the paper, Section 10.
+
+**v2 versus v3 at threshold `0.85`:**
+
+| Test set | Measure | v2 URL | v3 URL |
+| :--- | :--- | :---: | :---: |
+| v3 test URLs from hosts neither model trained on (160,465) | False positive rate | 22.71% | 2.36% |
+| | Malicious recall | 84.53% | 82.18% |
+| | Macro F1 / ROC-AUC | 0.8073 / 0.9053 | 0.9015 / 0.9660 |
+| Links in real legitimate email (4,048) | Flagged | 28.83% | 18.01% |
+| Links in real phishing email (5,992) | Flagged | 84.35% | 68.81% |
+| ... on domains outside the Tranco top-1M (2,090) | Flagged | 89.76% | 85.93% |
+
+The cost is 2.11 to 2.59 points of malicious recall on unseen hosts (95% CI). Most phishing-email links that v3 no longer flags are images, logos and genuine brand links on popular domains, which count as malicious only because the email is phishing. On the old v2 test split v3 looks weaker only because of the 13,832 defacement rows it was deliberately not trained on (without them: recall 78.79% vs 79.68%). Remaining weaknesses: malicious bare domains (57.44% recall on unseen hosts) and links in private email (49.76% flagged). The app serves the v3 URL model by default; select the previous model with `URL_MODEL_PATH=models/url-roberta-v2` (both use the `canonical` input format).
 
 ### 🗄️ Original models (v1, superseded)
 
@@ -242,6 +259,7 @@ The system automatically scans and integrates datasets placed in the `data/raw/`
 
 - **v3 email additions** (in `data/raw/v3_phishing/`, `.mbox`/`.eml`/JSON only): full Nazario phishing archive (CC BY 4.0), phishing_pot honeypot emails (CC BY-NC 4.0, English subset labelled with written rules), PhishFuzzer human-written seed emails (CC BY-NC 4.0).
 - **Email Datasets**: CEAS 2008, Enron legitimate corpus, Ling-Spam, Nazario phishing corpus, Nigerian Fraud corpus, SpamAssassin public corpus, TREC datasets, and public Hugging Face datasets (`Gunjand07`, `SchoolP`, `pleasenotagain`, `SetFit/enron_spam`, `Teddyha`, `luongnv89`, `JinqiangDing`, `NatalieBob`, `deevyanshu`, `shivahoody007`).
+- **v3 URL additions** (in `data/url_v3_sources/`, not `data/raw/`): Common Crawl CC-MAIN-2026-47 page URLs, Tranco top-1M (2026), Phishing.Database active phishing links (MIT), PhishTank verified-online dump, OpenPhish community feed, all retrieved 20 December 2026; plus links extracted from the legitimate emails of the v2 email corpus.
 - **URL Datasets**: Kaggle Malicious URLs (651k), Tranco Top Domains (benign baseline), Majestic Million (benign baseline), and the PhishTank feed (the URLhaus feed is ingested but contributes 0 rows because its `url_status` column is mis-detected as the label), plus Hugging Face datasets (`flwrlabs`, `mahmoud0333`, `pirocheto`).
 
 **Dataset credits.** The datasets are not redistributed here; please cite the original sources if you use them.
@@ -249,6 +267,10 @@ The system automatically scans and integrates datasets placed in the `data/raw/`
 - Email benchmark files: Champa, Rabbi and Zibran, [Phishing Email Curated Datasets](https://doi.org/10.5281/zenodo.8339691) (CC BY 4.0).
 - Nazario phishing corpus: J. Nazario, [monkey.org/~jose/phishing](https://monkey.org/~jose/phishing/) (CC BY 4.0).
 - Phishing Pot: rf-peixoto, [GitHub](https://github.com/rf-peixoto/phishing_pot) and [LinkedIn](https://www.linkedin.com/in/rf-peixoto) (CC BY-NC 4.0).
+- Common Crawl: [commoncrawl.org](https://commoncrawl.org/) (Common Crawl terms of use).
+- Tranco: Le Pochat et al., "Tranco: A Research-Oriented Top Sites Ranking Hardened Against Manipulation", NDSS 2019, [tranco-list.eu](https://tranco-list.eu/).
+- Phishing.Database: [GitHub](https://github.com/Phishing-Database/Phishing.Database) (MIT).
+- PhishTank: [phishtank.org](https://phishtank.org/); OpenPhish: [openphish.com](https://openphish.com/).
 - PhishFuzzer: R. Toth, N. Gruschka and T. Bisztray, "The Phish, The Spam, and The Valid: Generating Feature-Rich Emails for Benchmarking LLMs", CYBERSEC 2026, [arXiv:2511.21448](https://arxiv.org/abs/2511.21448) (CC BY-NC 4.0).
 
 ### 🥧 Dataset Distributions: Before vs. After Processing
@@ -278,6 +300,13 @@ Explicit per-source labels, four unusable email sources excluded, conflicting it
 The v2 emails plus 8,796 newly added real emails give a pool of **412,635** emails (Legitimate 218,109, Spam 182,844, Phishing 11,682). The training split caps Legitimate and Spam at 24,500 each (57,173 emails, 14.3% phishing); validation (60,970) and test (62,185) keep the natural mix. Full balance would keep only 5.35% of the Legitimate and 6.36% of the Spam training emails, because little real phishing is public.
 
 ![v3 Email Dataset Distribution](reports/v3_email_distribution_pie.png)
+
+#### 5. v3 URL Distribution (path-matched legitimate URLs)
+Loaded 6,620,927 rows (cleaned v2 rows plus the new sources) -> cleaned pool of **2,954,222** URLs -> **1,140,270** URLs matched on shape and length, split by registrable domain (797,815 / 168,327 / 174,128). Bare domains: 37.8% of legitimate and 37.0% of malicious URLs (v2: 81.9% and 41.9%).
+
+![v3 URL Dataset Distribution](reports/v3_url_distribution_pie.png)
+
+![URL shape per class, v2 vs v3](reports/url_shape_v2_vs_v3.png)
 
 ---
 
@@ -343,12 +372,12 @@ All settings are configured via the `.env` file (copy from `.env.example` to get
 | `HF_TOKEN` | ✅ | Hugging Face access token for downloading gated models | — |
 | `JWT_SECRET` | ✅ | Secret key used to sign JWT access tokens | — |
 | `DEMO_PASSWORD` | ✅ | Password for the demo `admin` user (never committed to source) | — |
-| `EMAIL_THRESHOLD` | ➖ | Confidence threshold for flagging an email as phishing | `0.70` |
+| `EMAIL_THRESHOLD` | ➖ | Below this probability, an email result is marked "low confidence"; the label is always the most probable class and the confidence is its probability | `0.70` |
 | `URL_THRESHOLD` | ➖ | Confidence threshold for flagging a URL as phishing | `0.85` |
 | `URL_OVERRIDE_ENABLED` | ➖ | Let a high-confidence phishing URL override the email verdict. Off by default: on the v2 test set it added thousands of false positives (see the paper, Section 8.6); flagged URLs are reported as advisory text instead | `false` |
 | `URL_PHISHING_OVERRIDE_THRESHOLD` | ➖ | URL confidence needed to override the email verdict (only when `URL_OVERRIDE_ENABLED=true`) | `0.80` |
 | `EMAIL_MODEL_PATH` | ➖ | Email model directory (`models/email-roberta-v3` selects the v3 email model; non-commercial use) | `models/email-roberta-v2` |
-| `URL_MODEL_PATH` | ➖ | URL model directory | `models/url-roberta-v2` |
+| `URL_MODEL_PATH` | ➖ | URL model directory | `models/url-roberta-v3` |
 | `URL_MODEL_INPUT` | ➖ | URL string format sent to the URL model: `canonical` (no scheme/www./trailing slash; v2 models) or `raw` (v1 models). Must match the model | `canonical` |
 | `MAX_BATCH_SIZE` | ➖ | Maximum items per batch API request | `32` |
 | `ALLOWED_ORIGINS` | ➖ | Comma-separated CORS allowed origins | `http://localhost:8501` |
@@ -366,5 +395,5 @@ All settings are configured via the `.env` file (copy from `.env.example` to get
 - `src/models/`: RoBERTa training and evaluation scripts
 - `src/pipeline/`: Inference and unified verdict aggregation
 - `scripts/`: Utility scripts for EDA, evaluation (`evaluate_v2.py`, `evaluate_v3_email.py`), paper tables, building docs, and testing
-- `data/processed_v2/`, `data/processed_v3/`: corrected (v2) and expanded (v3) corpora with provenance files
+- `data/processed_v2/`, `data/processed_v3/`, `data/processed_v3_url/`: corrected (v2), expanded email (v3) and rebuilt URL (v3 URL) corpora with provenance files
 - `tests/`: Unified pytest test suite

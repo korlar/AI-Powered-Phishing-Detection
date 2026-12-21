@@ -4,6 +4,7 @@ Dataset counts are read from JSON, never typed here:
   paper_workspace/v1_corpus_counts.json   (written by --count-v1 from the v1 raw and processed CSVs)
   data/processed_v2/provenance.json       (src/preprocess/build_v2_corpora.py)
   data/processed_v3/provenance_v3.json    (src/preprocess/build_v3_email.py, split_v3_email.py)
+  data/processed_v3_url/provenance_v3_url.json (src/preprocess/build_v3_url.py)
 Training settings are read from configs/training*.yaml.
 
 Writes docs/Architectural_Framework/Part1_Offline_Pipeline.png and Part2_Runtime_Architecture.png.
@@ -41,6 +42,7 @@ BLUE = ("#e8f0fa", "#2f6db3")
 GREEN = ("#e7f4ec", "#2e8555")
 ORANGE = ("#fdf0e3", "#c26a1b")
 PURPLE = ("#f0ebf8", "#6f4fa8")
+TEAL = ("#e6f4f5", "#1f7a85")
 
 
 def count_v1() -> None:
@@ -156,6 +158,7 @@ def offline() -> None:
     v1 = json.loads(V1_COUNTS.read_text())
     v2 = json.loads((ROOT / "data/processed_v2/provenance.json").read_text())
     v3 = json.loads((ROOT / "data/processed_v3/provenance_v3.json").read_text())
+    v3u = json.loads((ROOT / "data/processed_v3_url/provenance_v3_url.json").read_text())
     cfg = yaml.safe_load((ROOT / "configs/training.yaml").read_text())
     cfg3 = yaml.safe_load((ROOT / "configs/training_v3.yaml").read_text())
     n_email = len(v2["email"]["per_source_label_counts_after_mapping"])
@@ -190,6 +193,10 @@ def offline() -> None:
                 "",
                 "v2 emails, plus real email from:\nfull Nazario archive,\nphishing_pot, PhishFuzzer seed",
             ),
+            (
+                "",
+                "v2 URL sources, plus Common Crawl\npages, Tranco 2026, links in legit.\nemail, Phishing.Database,\nPhishTank, OpenPhish (2026)",
+            ),
         ],
         [
             (
@@ -203,6 +210,10 @@ def offline() -> None:
             (
                 "",
                 "English filter, written label rules\nCollector addresses removed\nNear-duplicates removed\nConflicting labels dropped",
+            ),
+            (
+                "",
+                "Defacement, shortener URLs removed\nURLs on malicious hosts removed\nAt most 20 URLs per host and class\nClasses matched on shape, length",
             ),
         ],
         [
@@ -218,7 +229,12 @@ def offline() -> None:
             ),
             (
                 f"{v3['pool_rows']:,} emails",
-                mix(v3["pool_class_counts"]) + "\n(URL corpus stays v2)",
+                mix(v3["pool_class_counts"]) + "\n(URL corpus: see v3 URL)",
+            ),
+            (
+                f"{v3u['balanced_rows']:,} URLs",
+                f"{v3u['balanced_class_counts']['0']:,} legitimate\n{v3u['balanced_class_counts']['1']:,} malicious\n"
+                "same bare / path / query mix",
             ),
         ],
         [
@@ -232,22 +248,27 @@ def offline() -> None:
                 f"Email {split(s3['split_sizes'])}\nLegitimate and spam capped at\n"
                 f"{s3['train_cap_per_majority_class']:,} each in training only",
             ),
+            (
+                "URL by registrable domain",
+                "URL " + " / ".join(f"{v3u['splits'][k]['rows']:,}" for k in ("train", "validation", "test")),
+            ),
         ],
         [
             ("Email-RoBERTa v1\nURL-RoBERTa v1", "audited, superseded"),
-            ("Email-RoBERTa v2\nURL-RoBERTa v2", "served by default"),
+            ("Email-RoBERTa v2\nURL-RoBERTa v2", "email model served by default"),
             ("Email-RoBERTa v3", f"class weights {weights}\noptional at runtime"),
+            ("URL-RoBERTa v3", "served by default"),
         ],
     ]
-    heads = ["v1: original benchmark", "v2: corrected benchmark", "v3: expanded email corpus"]
-    colors = [GREY, BLUE, GREEN]
+    heads = ["v1: original benchmark", "v2: corrected benchmark", "v3: expanded email", "v3 URL: rebuilt URL"]
+    colors = [GREY, BLUE, GREEN, TEAL]
 
-    fig_w, fig_h = 7.7, 5.44
+    fig_w, fig_h = 9.55, 5.66
     fig, ax = canvas(fig_w, fig_h)
-    left, gap, cw, vgap = 1.0, 0.24, 2.04, 0.15
-    xs = [left + i * (cw + gap) for i in range(3)]
-    right = xs[2] + cw
-    y = fig_h - 0.08 - 0.3
+    left, gap, cw, vgap = 1.0, 0.2, 1.95, 0.15
+    xs = [left + i * (cw + gap) for i in range(4)]
+    right = xs[3] + cw
+    y = fig_h - 0.3 - 0.3
     for x, head, c in zip(xs, heads, colors):
         ax.add_patch(
             FancyBboxPatch(
@@ -272,6 +293,9 @@ def offline() -> None:
 
     for x in xs[:2]:
         arrow(ax, [(x + cw, y + 0.15), (x + cw + gap, y + 0.15)])
+    # v3 URL is rebuilt from the v2 URL sources: branch arrow from the v2 header
+    top = y + 0.3
+    arrow(ax, [(xs[1] + cw / 2, top), (xs[1] + cw / 2, top + 0.16), (xs[3] + cw / 2, top + 0.16), (xs[3] + cw / 2, top)])
 
     def shared(y: float, h: float, name: str, title: str, body: str) -> None:
         box(ax, left, y, right - left, h, title, body, ORANGE)
@@ -329,7 +353,7 @@ def offline() -> None:
         "Evaluation",
         "Test splits, and test items unseen by the models being compared",
         "TF-IDF baselines, calibration, label-conflict and shared-host audit, URL-override ablation,\n"
-        "paired bootstrap confidence intervals",
+        "links from real email, paired bootstrap confidence intervals",
     )
     fig.savefig(OUT / "Part1_Offline_Pipeline.png", dpi=400, facecolor="white")
     plt.close(fig)
@@ -442,7 +466,7 @@ def runtime() -> None:
         1.92,
         4.55,
         0.42,
-        "URL-RoBERTa v2",
+        "URL-RoBERTa v3",
         "malicious if score is at least 0.85",
         GREEN,
         s,

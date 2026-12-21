@@ -1,0 +1,16 @@
+# Retrained v3 email model: training_v3.yaml hyperparameters, data from src/preprocess/build_v3_retrain.py
+# (about 9,500 old legitimate training emails replaced by modern ones). Weights from data/processed_v3r/provenance.json.
+email:
+  model_name_or_path: "roberta-base"
+  output_dir: "models/email-roberta-v3-retrained"
+  dataset_dir: "data/tokenized_v3r/email"
+  num_labels: 3
+  max_length: 512
+  learning_rate: 2e-5
+  num_train_epochs: 4
+  per_device_train_batch_size: 8
+  per_device_eval_batch_size: 16
+  warmup_ratio: 0.1
+  gradient_accumulation_steps: 2
+  weight_decay: 0.01
+  class_weights: [0.7779, 0.7779, 2.331]

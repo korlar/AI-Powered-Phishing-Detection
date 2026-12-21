@@ -1,0 +1,433 @@
+{
+ "seed": 42,
+ "host_cap": 20,
+ "source_info": {
+  "commoncrawl": "Common Crawl CC-MAIN-2026-47 page URLs (2026)",
+  "tranco": "Tranco top-1M list (2026-12), bare domains",
+  "legit_email_links": "links in legitimate emails of the v2 email corpus (mostly 2002-2008)",
+  "phishtank_2026": "PhishTank verified-online dump 2026-12-20 (submitted 2013-2026, 98% 2023-2026)",
+  "openphish_2026": "OpenPhish community feed 2026-12-20",
+  "phishing_database_2026": "Phishing.Database phishing-links-ACTIVE 2026-12-20"
+ },
+ "v2_popularity_list_rows_replaced_by_tranco": 1539414,
+ "commoncrawl_index_lines": 4500000,
+ "commoncrawl_http200_html": 3655992,
+ "email_links_raw": 190617,
+ "email_links_with_trailing_junk_cut": 5521,
+ "rows_per_source_loaded": {
+  "PhishTank|1": 61663,
+  "commoncrawl|0": 3655991,
+  "flwrlabs_fed-phishing-urls|0": 73466,
+  "flwrlabs_fed-phishing-urls|1": 322848,
+  "legit_email_links|0": 64902,
+  "mahmoud0333_PhishingURLsANDBenignURLs|0": 45626,
+  "mahmoud0333_PhishingURLsANDBenignURLs|1": 9945,
+  "malicious_phish|0": 379748,
+  "malicious_phish|1": 158290,
+  "openphish_2026|1": 300,
+  "phishing_database_2026|1": 789052,
+  "phishtank_2026|1": 41411,
+  "pirocheto_phishing-url|0": 310,
+  "pirocheto_phishing-url|1": 142,
+  "tranco|0": 999985,
+  "urlhaus_recent|1": 17248
+ },
+ "cleaning_steps": [
+  {
+   "step": "malformed host (no dot or too short)",
+   "dropped": 139,
+   "by_source": {
+    "flwrlabs_fed-phishing-urls|0": 5,
+    "flwrlabs_fed-phishing-urls|1": 91,
+    "legit_email_links|0": 35,
+    "mahmoud0333_PhishingURLsANDBenignURLs|1": 6,
+    "malicious_phish|0": 1,
+    "phishing_database_2026|1": 1
+   }
+  },
+  {
+   "step": "9: Kaggle 'defacement' rows",
+   "dropped": 95263,
+   "by_source": {
+    "malicious_phish|1": 95263
+   }
+  },
+  {
+   "step": "1: link shortener / QR redirect labelled malicious",
+   "dropped": 30548,
+   "by_source": {
+    "PhishTank|1": 14085,
+    "flwrlabs_fed-phishing-urls|1": 2199,
+    "mahmoud0333_PhishingURLsANDBenignURLs|1": 78,
+    "malicious_phish|1": 176,
+    "phishing_database_2026|1": 301,
+    "phishtank_2026|1": 13707,
+    "pirocheto_phishing-url|1": 2
+   }
+  },
+  {
+   "step": "popular bare domain (Tranco top-10k) labelled malicious",
+   "dropped": 17,
+   "by_source": {
+    "flwrlabs_fed-phishing-urls|1": 7,
+    "phishing_database_2026|1": 4,
+    "phishtank_2026|1": 6
+   }
+  },
+  {
+   "step": "3: Tranco domain that appears in a malicious source",
+   "dropped": 1300,
+   "by_source": {
+    "tranco|0": 1300
+   }
+  },
+  {
+   "step": "Common Crawl page whose host or registrable domain is in a malicious source",
+   "dropped": 20091,
+   "by_source": {
+    "commoncrawl|0": 20091
+   }
+  },
+  {
+   "step": "7: URL labelled both ways",
+   "dropped": 8,
+   "by_source": {
+    "flwrlabs_fed-phishing-urls|1": 1,
+    "legit_email_links|0": 1,
+    "mahmoud0333_PhishingURLsANDBenignURLs|0": 2,
+    "malicious_phish|0": 1,
+    "phishing_database_2026|1": 3
+   }
+  },
+  {
+   "step": "URL or host used in the real-email link test",
+   "dropped": 60001,
+   "by_source": {
+    "PhishTank|1": 8139,
+    "commoncrawl|0": 6717,
+    "flwrlabs_fed-phishing-urls|0": 3000,
+    "flwrlabs_fed-phishing-urls|1": 1962,
+    "legit_email_links|0": 2693,
+    "mahmoud0333_PhishingURLsANDBenignURLs|0": 160,
+    "mahmoud0333_PhishingURLsANDBenignURLs|1": 170,
+    "malicious_phish|0": 28831,
+    "malicious_phish|1": 1987,
+    "phishing_database_2026|1": 5573,
+    "phishtank_2026|1": 179,
+    "pirocheto_phishing-url|0": 20,
+    "pirocheto_phishing-url|1": 2,
+    "tranco|0": 424,
+    "urlhaus_recent|1": 144
+   }
+  },
+  {
+   "step": "2/4: more than 20 URLs per host per class",
+   "dropped": 3288951,
+   "by_source": {
+    "PhishTank|1": 3907,
+    "commoncrawl|0": 2978742,
+    "flwrlabs_fed-phishing-urls|0": 5443,
+    "flwrlabs_fed-phishing-urls|1": 5592,
+    "legit_email_links|0": 32145,
+    "mahmoud0333_PhishingURLsANDBenignURLs|0": 274,
+    "mahmoud0333_PhishingURLsANDBenignURLs|1": 400,
+    "malicious_phish|0": 151948,
+    "malicious_phish|1": 7291,
+    "openphish_2026|1": 1,
+    "phishing_database_2026|1": 99770,
+    "phishtank_2026|1": 167,
+    "pirocheto_phishing-url|0": 54,
+    "pirocheto_phishing-url|1": 23,
+    "tranco|0": 1145,
+    "urlhaus_recent|1": 2049
+   }
+  }
+ ],
+ "pool": {
+  "rows": 2954222,
+  "class_counts": {
+   "0": 1927282,
+   "1": 1026940
+  },
+  "per_source": {
+   "PhishTank|1": 35532,
+   "commoncrawl|0": 600387,
+   "flwrlabs_fed-phishing-urls|0": 65018,
+   "flwrlabs_fed-phishing-urls|1": 312996,
+   "legit_email_links|0": 27263,
+   "mahmoud0333_PhishingURLsANDBenignURLs|0": 45190,
+   "mahmoud0333_PhishingURLsANDBenignURLs|1": 9291,
+   "malicious_phish|0": 198967,
+   "malicious_phish|1": 53573,
+   "openphish_2026|1": 268,
+   "phishing_database_2026|1": 594876,
+   "phishtank_2026|1": 5234,
+   "pirocheto_phishing-url|0": 236,
+   "pirocheto_phishing-url|1": 115,
+   "tranco|0": 990221,
+   "urlhaus_recent|1": 15055
+  },
+  "hosts_per_class": {
+   "0": 1252324,
+   "1": 764653
+  },
+  "shape_by_class": {
+   "0": {
+    "bare": 1154349,
+    "path": 685394,
+    "query": 87444,
+    "ip": 95
+   },
+   "1": {
+    "path": 428561,
+    "bare": 422134,
+    "query": 138789,
+    "ip": 37456
+   }
+  },
+  "length_by_class": {
+   "0": {
+    "<=15": 753422,
+    "16-25": 442389,
+    "41-80": 353509,
+    "26-40": 274990,
+    ">80": 102972
+   },
+   "1": {
+    "26-40": 285252,
+    "41-80": 263067,
+    "16-25": 242108,
+    ">80": 138622,
+    "<=15": 97891
+   }
+  },
+  "shape_by_source": {
+   "PhishTank|1": {
+    "bare": 18895,
+    "path": 13340,
+    "query": 3232,
+    "ip": 65
+   },
+   "commoncrawl|0": {
+    "path": 517105,
+    "query": 53803,
+    "bare": 29479
+   },
+   "flwrlabs_fed-phishing-urls|0": {
+    "bare": 40958,
+    "path": 22611,
+    "query": 1448,
+    "ip": 1
+   },
+   "flwrlabs_fed-phishing-urls|1": {
+    "bare": 193034,
+    "path": 88411,
+    "query": 24644,
+    "ip": 6907
+   },
+   "legit_email_links|0": {
+    "path": 16248,
+    "query": 6257,
+    "bare": 4690,
+    "ip": 68
+   },
+   "mahmoud0333_PhishingURLsANDBenignURLs|0": {
+    "bare": 45157,
+    "query": 29,
+    "path": 4
+   },
+   "mahmoud0333_PhishingURLsANDBenignURLs|1": {
+    "path": 4788,
+    "bare": 2764,
+    "query": 1315,
+    "ip": 424
+   },
+   "malicious_phish|0": {
+    "path": 129287,
+    "bare": 43751,
+    "query": 25903,
+    "ip": 26
+   },
+   "malicious_phish|1": {
+    "bare": 23823,
+    "path": 13448,
+    "ip": 11616,
+    "query": 4686
+   },
+   "openphish_2026|1": {
+    "bare": 177,
+    "path": 76,
+    "query": 15
+   },
+   "phishing_database_2026|1": {
+    "path": 303392,
+    "bare": 180634,
+    "query": 103955,
+    "ip": 6895
+   },
+   "phishtank_2026|1": {
+    "bare": 2770,
+    "path": 2088,
+    "query": 371,
+    "ip": 5
+   },
+   "pirocheto_phishing-url|0": {
+    "path": 139,
+    "bare": 93,
+    "query": 4
+   },
+   "pirocheto_phishing-url|1": {
+    "path": 63,
+    "query": 28,
+    "bare": 22,
+    "ip": 2
+   },
+   "tranco|0": {
+    "bare": 990221
+   },
+   "urlhaus_recent|1": {
+    "ip": 11542,
+    "path": 2955,
+    "query": 543,
+    "bare": 15
+   }
+  }
+ },
+ "ip_share_cap": 0.02,
+ "balancing_decision": "author 2026-12-20: option B (shape x length matching), cut to v2 size, malicious IP capped at 2%, 70/15/15 split by registrable domain",
+ "matched_rows_before_size_cap": 1607263,
+ "shape_length_match": {
+  "bare|16-25": {
+   "benign": 370599,
+   "malicious": 177955,
+   "kept_each": 177955
+  },
+  "bare|26-40": {
+   "benign": 33033,
+   "malicious": 124858,
+   "kept_each": 33033
+  },
+  "bare|41-80": {
+   "benign": 752,
+   "malicious": 29557,
+   "kept_each": 752
+  },
+  "bare|<=15": {
+   "benign": 749961,
+   "malicious": 88768,
+   "kept_each": 88768
+  },
+  "bare|>80": {
+   "benign": 4,
+   "malicious": 996,
+   "kept_each": 4
+  },
+  "path|16-25": {
+   "benign": 68278,
+   "malicious": 48344,
+   "kept_each": 48344
+  },
+  "path|26-40": {
+   "benign": 222931,
+   "malicious": 137091,
+   "kept_each": 137091
+  },
+  "path|41-80": {
+   "benign": 306890,
+   "malicious": 190516,
+   "kept_each": 190516
+  },
+  "path|<=15": {
+   "benign": 3315,
+   "malicious": 6277,
+   "kept_each": 3315
+  },
+  "path|>80": {
+   "benign": 83980,
+   "malicious": 46333,
+   "kept_each": 46333
+  },
+  "query|16-25": {
+   "benign": 3498,
+   "malicious": 2412,
+   "kept_each": 2412
+  },
+  "query|26-40": {
+   "benign": 19005,
+   "malicious": 9071,
+   "kept_each": 9071
+  },
+  "query|41-80": {
+   "benign": 45834,
+   "malicious": 39007,
+   "kept_each": 39007
+  },
+  "query|<=15": {
+   "benign": 134,
+   "malicious": 101,
+   "kept_each": 101
+  },
+  "query|>80": {
+   "benign": 18973,
+   "malicious": 88198,
+   "kept_each": 18973
+  }
+ },
+ "ip_malicious_kept": 15913,
+ "balanced_rows": 1140270,
+ "balanced_class_counts": {
+  "0": 564490,
+  "1": 575780
+ },
+ "balanced_per_source": {
+  "PhishTank|1": 18844,
+  "commoncrawl|0": 265921,
+  "flwrlabs_fed-phishing-urls|0": 21981,
+  "flwrlabs_fed-phishing-urls|1": 182440,
+  "legit_email_links|0": 12051,
+  "mahmoud0333_PhishingURLsANDBenignURLs|0": 12526,
+  "mahmoud0333_PhishingURLsANDBenignURLs|1": 5443,
+  "malicious_phish|0": 85846,
+  "malicious_phish|1": 27989,
+  "openphish_2026|1": 116,
+  "phishing_database_2026|1": 332103,
+  "phishtank_2026|1": 2822,
+  "pirocheto_phishing-url|0": 78,
+  "pirocheto_phishing-url|1": 66,
+  "tranco|0": 166087,
+  "urlhaus_recent|1": 5957
+ },
+ "balanced_shape_by_class": {
+  "0": {
+   "path": 0.5349,
+   "bare": 0.3777,
+   "query": 0.0874
+  },
+  "1": {
+   "path": 0.5244,
+   "bare": 0.3703,
+   "query": 0.0857,
+   "ip": 0.0196
+  }
+ },
+ "splits": {
+  "train": {
+   "rows": 797815,
+   "0": 394690,
+   "1": 403125
+  },
+  "validation": {
+   "rows": 168327,
+   "0": 83120,
+   "1": 85207
+  },
+  "test": {
+   "rows": 174128,
+   "0": 86680,
+   "1": 87448
+  }
+ },
+ "registrable_domain_overlap_train_test": 0,
+ "registrable_domain_overlap_train_validation": 0,
+ "test_rows_host_unseen_by_v2_train": 160465
+}

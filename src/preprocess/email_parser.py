@@ -46,7 +46,14 @@ def html_to_text(html: str) -> str:
 
 
 def extract_urls(text: str) -> list[str]:
-    return [match.group(0).rstrip(").,;]") for match in URL_PATTERN.finditer(text or "")]
+    urls = []
+    for match in URL_PATTERN.finditer(text or ""):
+        # Markdown "[https://shown.com](https://target.com)": keep both, since they can differ.
+        for part in match.group(0).split("]("):
+            url = part.rstrip(").,;]")
+            if URL_PATTERN.match(url):
+                urls.append(url)
+    return urls
 
 
 def clean_email_text(raw_text: str) -> str:
