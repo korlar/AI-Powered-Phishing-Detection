@@ -28,7 +28,14 @@ IP_SHARE = 0.02
 SOURCE_CAP = 0.35
 V2_ROWS = 1_140_272
 V2_TRAIN_SECONDS_PER_ROW = 26_795 / 799_541
-NEW_2026 = {"tranco", "commoncrawl", "phishtank_2026", "openphish_2026", "phishing_database_2026", "urlhaus_recent"}
+NEW_2026 = {
+    "tranco",
+    "commoncrawl",
+    "phishtank_2026",
+    "openphish_2026",
+    "phishing_database_2026",
+    "urlhaus_recent",
+}
 
 
 def match(df: pd.DataFrame) -> pd.DataFrame:
@@ -73,7 +80,10 @@ def size_cut(bal: pd.DataFrame, n: int) -> pd.DataFrame:
 
 
 def summary(bal: pd.DataFrame) -> dict:
-    r: dict = {"rows": len(bal), "class_counts": {str(k): int(v) for k, v in bal.label.value_counts().sort_index().items()}}
+    r: dict = {
+        "rows": len(bal),
+        "class_counts": {str(k): int(v) for k, v in bal.label.value_counts().sort_index().items()},
+    }
     for lab, g in bal.groupby("label"):
         k = "legitimate" if lab == 0 else "malicious"
         r[k] = {
@@ -96,18 +106,29 @@ def main() -> None:
     a = pd.concat([g.head(n_min) for _, g in pool.groupby("label")])
     b = match(pool)
     c = cap_sources(pool)
-    res = {"pool_rows": len(pool), "settings": {"ip_share_cap": IP_SHARE, "source_cap": SOURCE_CAP, "v2_rows": V2_ROWS}}
-    for name, bal in (("A_plain_50_50", a), ("B_shape_length_match", b), ("C_match_plus_source_cap", c)):
+    res = {
+        "pool_rows": len(pool),
+        "settings": {"ip_share_cap": IP_SHARE, "source_cap": SOURCE_CAP, "v2_rows": V2_ROWS},
+    }
+    for name, bal in (
+        ("A_plain_50_50", a),
+        ("B_shape_length_match", b),
+        ("C_match_plus_source_cap", c),
+    ):
         res[name] = {"full": summary(bal), "v2_size": summary(size_cut(bal, V2_ROWS))}
     OUT.write_text(json.dumps(res, indent=1))
     for name in ("A_plain_50_50", "B_shape_length_match", "C_match_plus_source_cap"):
         for size in ("full", "v2_size"):
             s = res[name][size]
-            print(f"\n=== {name} [{size}] rows {s['rows']:,} train~{s['approx_train_rows']:,} (~{s['approx_train_hours']} h)")
+            print(
+                f"\n=== {name} [{size}] rows {s['rows']:,} train~{s['approx_train_rows']:,} (~{s['approx_train_hours']} h)"
+            )
             for k in ("legitimate", "malicious"):
                 x = s[k]
-                print(f"  {k}: shape {x['shape_pct']} | len {x['length_pct']} | 2026 {x['share_2026_pct']}% | "
-                      f"max source {x['source_share_max']} | hosts {x['distinct_hosts']:,}")
+                print(
+                    f"  {k}: shape {x['shape_pct']} | len {x['length_pct']} | 2026 {x['share_2026_pct']}% | "
+                    f"max source {x['source_share_max']} | hosts {x['distinct_hosts']:,}"
+                )
                 print("     sources", x["sources"])
     print("\nwritten", OUT)
 

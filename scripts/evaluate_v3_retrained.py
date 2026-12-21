@@ -147,7 +147,9 @@ def add_v2() -> None:
     res["models"]["v2"] = str(v2.relative_to(ROOT))
     y = np.load(CACHE / "labels_v3_test.npy")
     res["v3_test"]["v2"] = metrics(cm(y, np.load(CACHE / "v2_on_v3_test.npy").argmax(1)))
-    res["v3_test"]["v2_note"] = "v2 was trained on much of the v3 test set (leak), so its v3_test numbers are optimistic"
+    res["v3_test"]["v2_note"] = (
+        "v2 was trained on much of the v3 test set (leak), so its v3_test numbers are optimistic"
+    )
     mt = pd.read_csv(ROOT / "data/processed_v3r/modern_test.csv", keep_default_na=False)
     pl_t, pl_y = phishplens()
     syn = pd.read_csv(ROOT / "data/processed_v3/email_synthetic.csv", keep_default_na=False)
@@ -175,7 +177,14 @@ def add_v2() -> None:
             x = res[name][m]
             rows.append({"set": name, "model": m, **{k: round(100 * v, 2) for k, v in x.items() if isinstance(v, float)}})  # fmt: skip
     print(pd.DataFrame(rows).to_string(index=False))
-    print(json.dumps({m: res["modern_test"][m]["called_phishing_by_source"] for m in ["v2", "v3", "v3_retrained"]}))
+    print(
+        json.dumps(
+            {
+                m: res["modern_test"][m]["called_phishing_by_source"]
+                for m in ["v2", "v3", "v3_retrained"]
+            }
+        )
+    )
     print(json.dumps({m: res["written"][m]["wrong"] for m in ["v2", "v3", "v3_retrained"]}))
 
 

@@ -250,7 +250,10 @@ def offline() -> None:
             ),
             (
                 "URL by registrable domain",
-                "URL " + " / ".join(f"{v3u['splits'][k]['rows']:,}" for k in ("train", "validation", "test")),
+                "URL "
+                + " / ".join(
+                    f"{v3u['splits'][k]['rows']:,}" for k in ("train", "validation", "test")
+                ),
             ),
         ],
         [
@@ -260,7 +263,12 @@ def offline() -> None:
             ("URL-RoBERTa v3", "served by default"),
         ],
     ]
-    heads = ["v1: original benchmark", "v2: corrected benchmark", "v3: expanded email", "v3 URL: rebuilt URL"]
+    heads = [
+        "v1: original benchmark",
+        "v2: corrected benchmark",
+        "v3: expanded email",
+        "v3 URL: rebuilt URL",
+    ]
     colors = [GREY, BLUE, GREEN, TEAL]
 
     fig_w, fig_h = 9.55, 5.66
@@ -295,7 +303,15 @@ def offline() -> None:
         arrow(ax, [(x + cw, y + 0.15), (x + cw + gap, y + 0.15)])
     # v3 URL is rebuilt from the v2 URL sources: branch arrow from the v2 header
     top = y + 0.3
-    arrow(ax, [(xs[1] + cw / 2, top), (xs[1] + cw / 2, top + 0.16), (xs[3] + cw / 2, top + 0.16), (xs[3] + cw / 2, top)])
+    arrow(
+        ax,
+        [
+            (xs[1] + cw / 2, top),
+            (xs[1] + cw / 2, top + 0.16),
+            (xs[3] + cw / 2, top + 0.16),
+            (xs[3] + cw / 2, top),
+        ],
+    )
 
     def shared(y: float, h: float, name: str, title: str, body: str) -> None:
         box(ax, left, y, right - left, h, title, body, ORANGE)

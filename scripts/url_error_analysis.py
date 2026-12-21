@@ -123,9 +123,10 @@ def main() -> None:
             print(f"\n== {k}\n{pd.DataFrame(v).T.to_string()}")
         else:
             print(f"\n== {k}: {v}")
-    show = lambda g, n: [
-        re.sub(r"\s", " ", u)[:110] for u in g.url.sample(min(n, len(g)), random_state=42)
-    ]  # noqa: E731
+
+    def show(g: pd.DataFrame, n: int) -> list[str]:
+        return [re.sub(r"\s", " ", u)[:110] for u in g.url.sample(min(n, len(g)), random_state=42)]
+
     for s, g in miss.groupby("source"):
         print(f"\nMISSED {s}", *show(g, 14), sep="\n  ")
     for s, g in ben[ben.p >= TAU].groupby("source"):

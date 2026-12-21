@@ -35,8 +35,15 @@ CC_BASE = f"https://data.commoncrawl.org/cc-index/collections/{CC_CRAWL}/indexes
 
 def snapshot(folder: Path, url: str, f: Path, rows: int, extra: dict | None = None) -> None:
     h = hashlib.sha256(f.read_bytes()).hexdigest()
-    meta = {"downloaded": dt.datetime.now().isoformat(timespec="seconds"), "url": url, "file": f.name,
-            "sha256": h, "bytes": f.stat().st_size, "rows": rows, **(extra or {})}
+    meta = {
+        "downloaded": dt.datetime.now().isoformat(timespec="seconds"),
+        "url": url,
+        "file": f.name,
+        "sha256": h,
+        "bytes": f.stat().st_size,
+        "rows": rows,
+        **(extra or {}),
+    }
     (folder / "SNAPSHOT.json").write_text(json.dumps(meta, indent=1))
     print(folder.name, json.dumps({k: meta[k] for k in ("rows", "bytes")}), flush=True)
 
@@ -103,11 +110,16 @@ def fetch_commoncrawl(blocks: int, workers: int) -> None:
                 j = json.loads(line.split(" ", 2)[2])
             except Exception:
                 continue
-            rows.append(f"{j.get('url', '')}\t{j.get('status', '')}\t{j.get('mime-detected', j.get('mime', ''))}")
+            rows.append(
+                f"{j.get('url', '')}\t{j.get('status', '')}\t{j.get('mime-detected', j.get('mime', ''))}"
+            )
         return i, rows
 
     todo = [i for i in chosen if i not in done]
-    print(f"commoncrawl: {len(idx)} index blocks, {len(chosen)} chosen, {len(todo)} to fetch", flush=True)
+    print(
+        f"commoncrawl: {len(idx)} index blocks, {len(chosen)} chosen, {len(todo)} to fetch",
+        flush=True,
+    )
     with ThreadPoolExecutor(workers) as ex, part.open("a") as out, done_file.open("a") as dn:
         for k, (i, rows) in enumerate(ex.map(one, todo), 1):
             out.write("\n".join(rows) + "\n")
@@ -118,8 +130,13 @@ def fetch_commoncrawl(blocks: int, workers: int) -> None:
                 print(f"  {k}/{len(todo)} blocks", flush=True)
     f = d / "cc_sample.tsv"
     part.rename(f)
-    snapshot(d, CC_BASE + "cluster.idx", f, sum(1 for _ in f.open("rb")),
-             {"crawl": CC_CRAWL, "blocks": blocks, "index_blocks_total": len(idx), "seed": 42})
+    snapshot(
+        d,
+        CC_BASE + "cluster.idx",
+        f,
+        sum(1 for _ in f.open("rb")),
+        {"crawl": CC_CRAWL, "blocks": blocks, "index_blocks_total": len(idx), "seed": 42},
+    )
 
 
 def main() -> None:
@@ -128,11 +145,15 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=8)
     a = ap.parse_args()
     fetch_tranco()
-    fetch_simple("phishtank", "http://data.phishtank.com/data/online-valid.csv", "verified_online.csv")
+    fetch_simple(
+        "phishtank", "http://data.phishtank.com/data/online-valid.csv", "verified_online.csv"
+    )
     fetch_simple("openphish", "https://openphish.com/feed.txt", "feed.txt")
-    fetch_simple("phishing_database",
-                 "https://raw.githubusercontent.com/Phishing-Database/Phishing.Database/master/phishing-links-ACTIVE.txt",
-                 "phishing-links-ACTIVE.txt")
+    fetch_simple(
+        "phishing_database",
+        "https://raw.githubusercontent.com/Phishing-Database/Phishing.Database/master/phishing-links-ACTIVE.txt",
+        "phishing-links-ACTIVE.txt",
+    )
     fetch_commoncrawl(a.cc_blocks, a.workers)
 
 
